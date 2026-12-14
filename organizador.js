@@ -1,7 +1,7 @@
 import { iniciar, leer, escribir, toast } from "./nube.js";
 const main=document.querySelector("[data-module]"),tipo=main.dataset.module,key=main.dataset.key;
 const fields=JSON.parse(main.dataset.fields),$=s=>document.querySelector(s);
-let items=[],editando=null;
+let items=[],editando=null,mesActivo=new Date().toISOString().slice(0,7);
 const dlg=$("#item-dialog"),form=$("#item-form"),host=$("#form-fields"),list=$("#item-list");
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function makeForm(){
@@ -18,6 +18,7 @@ function makeForm(){
 }
 function render(){
  list.replaceChildren();
+ if(tipo==="vencimientos"){const picker=$("#month-filter");if(picker){picker.value=mesActivo;const total=items.reduce((s,x)=>s+Number(x.importe||0),0);$("#month-total").textContent=new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:2}).format(total);}}
  const pendientes=items.filter(x=>tipo!=="compras"||!x.comprado);
  const done=items.filter(x=>tipo==="compras"&&x.comprado);
  $("#item-count").textContent=tipo==="vencimientos"?items.length+" pagos registrados":tipo==="compras"?pendientes.length+" por comprar · "+done.length+" comprados":items.length+(items.length===1?" elemento":" elementos");
@@ -38,7 +39,7 @@ function render(){
   const meta=el("div","organizer-meta");
   const addMeta=(s)=>{if(s)meta.append(el("span","soft-badge",s));};
   if(tipo==="pendientes"){addMeta(item.categoria);addMeta(item.prioridad);addMeta(item.fecha?new Date(item.fecha+"T12:00:00").toLocaleDateString("es-AR"):"Sin fecha límite");}
-  if(tipo==="vencimientos"){addMeta(item.categoria);addMeta("Vence el día "+item.dia);addMeta(item.importe?new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:2}).format(Number(item.importe)):"Importe sin definir");addMeta(item.pagadoMes===new Date().toISOString().slice(0,7)?"Pagado este mes":"Pendiente este mes");}
+  if(tipo==="vencimientos"){addMeta(item.categoria);addMeta("Vence el día "+item.dia);addMeta(item.importe?new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:2}).format(Number(item.importe)):"Importe sin definir");addMeta((item.pagados||[]).includes(mesActivo)?"Pagado en "+mesActivo:"Pendiente en "+mesActivo);}
   if(tipo==="compras"){addMeta(item.categoria);addMeta(item.cantidad);}
   if(tipo==="notas")addMeta(item.categoria);
   if(tipo==="fechas"){addMeta(item.categoria);addMeta(item.fecha?new Date(item.fecha+"T12:00:00").toLocaleDateString("es-AR"):"");if(item.repite==="Sí")addMeta("Anual");}
@@ -47,7 +48,7 @@ function render(){
   if(item.enlace){const a=el("a","organizer-link",item.enlace);a.href=item.enlace;a.target="_blank";a.rel="noopener noreferrer";card.append(a);}
   const actions=el("div","organizer-actions");
   if(tipo==="compras"||tipo==="pendientes"){const done=el("button","btn mini",tipo==="compras"?(item.comprado?"↶ Desmarcar":"✓ Comprado"):(item.completado?"↶ Reabrir":"✓ Marcar hecho"));done.addEventListener("click",()=>toggle(item));actions.append(done);}
-  if(tipo==="vencimientos"){const mes=new Date().toISOString().slice(0,7),pagado=item.pagadoMes===mes;const paid=el("button","btn mini",pagado?"↶ Marcar pendiente":"✓ Pagado este mes");paid.addEventListener("click",()=>{item.pagadoMes=pagado?"":mes;save();});actions.append(paid);}
+  if(tipo==="vencimientos"){const pagados=item.pagados||[],pagado=pagados.includes(mesActivo);const paid=el("button","btn mini",pagado?"↶ Marcar pendiente":"✓ Pagado en este mes");paid.addEventListener("click",()=>{item.pagados=pagado?pagados.filter(x=>x!==mesActivo):[...pagados,mesActivo];save();});actions.append(paid);}
   const del=el("button","btn mini peligro","Eliminar");del.type="button";del.addEventListener("click",async()=>{if(!confirm("¿Eliminar este registro?"))return;items=items.filter(x=>x.id!==item.id);await save();});actions.append(del);card.append(actions);list.append(card);
  });
 }
@@ -68,5 +69,6 @@ form.addEventListener("submit",async e=>{
  if(editando)items=items.map(x=>x.id===editando.id?{...x,...data}:x);else items.push(data);
  dlg.close();await save();
 });
+if(tipo==="vencimientos")$("#month-filter").addEventListener("change",e=>{mesActivo=e.target.value||new Date().toISOString().slice(0,7);render();});
 $("#add-item").addEventListener("click",()=>open());
 iniciar(async()=>{const d=await leer(key);items=d?.items||[];render();makeForm();});
