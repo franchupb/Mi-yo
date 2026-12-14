@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "My Franchupb",
+  "short_name": "Franchupb",
+  "description": "Tu espacio personal para organizar días, estudios, horarios y objetivos.",
+  "lang": "es-AR",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6fb",
+  "theme_color": "#f4f6fb",
+  "icons": [
+    { "src": "/icono-app.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
