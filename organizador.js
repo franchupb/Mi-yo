@@ -1,0 +1,72 @@
+import { iniciar, leer, escribir, toast } from "./nube.js";
+const main=document.querySelector("[data-module]"),tipo=main.dataset.module,key=main.dataset.key;
+const fields=JSON.parse(main.dataset.fields),$=s=>document.querySelector(s);
+let items=[],editando=null;
+const dlg=$("#item-dialog"),form=$("#item-form"),host=$("#form-fields"),list=$("#item-list");
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+function makeForm(){
+ host.replaceChildren();
+ fields.forEach(([name,label,type,required,options])=>{
+  const wrap=el("label","field-label",label);let input;
+  if(type==="select"){input=el("select");(options||[]).forEach(v=>{const o=el("option","",v);o.value=v;input.append(o);});}
+  else if(type==="textarea"){input=el("textarea");input.rows=4;}
+  else{input=el("input");input.type=type;}
+  input.name=name;if(required)input.required=true;if(type==="number"){input.min="0";input.step="0.01";}
+  wrap.append(input);host.append(wrap);
+ });
+ const actions=el("div","dlg-f");const cancel=el("button","btn","Cancelar");cancel.type="button";cancel.addEventListener("click",()=>dlg.close());const save=el("button","btn primario","Guardar");save.type="submit";actions.append(cancel,save);host.append(actions);
+}
+function render(){
+ list.replaceChildren();
+ const pendientes=items.filter(x=>tipo!=="compras"||!x.comprado);
+ const done=items.filter(x=>tipo==="compras"&&x.comprado);
+ $("#item-count").textContent=tipo==="vencimientos"?items.length+" pagos registrados":tipo==="compras"?pendientes.length+" por comprar · "+done.length+" comprados":items.length+(items.length===1?" elemento":" elementos");
+ $("#empty-state").hidden=items.length>0;
+ const ordered=[...pendientes,...done];
+ ordered.sort((a,b)=>{
+  if(tipo==="compras"&&!!a.comprado!==!!b.comprado)return a.comprado?1:-1;
+  if(tipo==="pendientes")return (a.fecha||"9999").localeCompare(b.fecha||"9999");
+  if(tipo==="vencimientos")return Number(a.dia||32)-Number(b.dia||32);
+  if(tipo==="fechas")return (a.fecha||"9999").localeCompare(b.fecha||"9999");
+  return (b.updated||0)-(a.updated||0);
+ });
+ ordered.forEach(item=>{
+  const card=el("article","organizer-item"+(item.completado||item.comprado?" is-done":""));
+  const top=el("div","organizer-item-top");
+  const title=el("h3","",item.titulo||"Sin título");top.append(title);
+  const edit=el("button","btn mini","Editar");edit.type="button";edit.addEventListener("click",()=>open(item));top.append(edit);card.append(top);
+  const meta=el("div","organizer-meta");
+  const addMeta=(s)=>{if(s)meta.append(el("span","soft-badge",s));};
+  if(tipo==="pendientes"){addMeta(item.categoria);addMeta(item.prioridad);addMeta(item.fecha?new Date(item.fecha+"T12:00:00").toLocaleDateString("es-AR"):"Sin fecha límite");}
+  if(tipo==="vencimientos"){addMeta(item.categoria);addMeta("Vence el día "+item.dia);addMeta(item.importe?new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:2}).format(Number(item.importe)):"Importe sin definir");}
+  if(tipo==="compras"){addMeta(item.categoria);addMeta(item.cantidad);}
+  if(tipo==="notas")addMeta(item.categoria);
+  if(tipo==="fechas"){addMeta(item.categoria);addMeta(item.fecha?new Date(item.fecha+"T12:00:00").toLocaleDateString("es-AR"):"");if(item.repite==="Sí")addMeta("Anual");}
+  card.append(meta);
+  const detail=item.notas||item.contenido||item.detalle;if(detail)card.append(el("p","organizer-detail",detail));
+  if(item.enlace){const a=el("a","organizer-link",item.enlace);a.href=item.enlace;a.target="_blank";a.rel="noopener noreferrer";card.append(a);}
+  const actions=el("div","organizer-actions");
+  if(tipo==="compras"||tipo==="pendientes"){const done=el("button","btn mini",tipo==="compras"?(item.comprado?"↶ Desmarcar":"✓ Comprado"):(item.completado?"↶ Reabrir":"✓ Marcar hecho"));done.addEventListener("click",()=>toggle(item));actions.append(done);}
+  if(tipo==="vencimientos"){const paid=el("button","btn mini",item.pagado?"↶ Pendiente":"✓ Pagado este mes");paid.addEventListener("click",()=>{item.pagado=!item.pagado;save();});actions.append(paid);}
+  card.append(actions);list.append(card);
+ });
+}
+function open(item=null){
+ editando=item;form.reset();$("#dialog-title").textContent=item?"Editar":"Nuevo registro";
+ fields.forEach(([name])=>{form.elements[name].value=item?.[name]??"";});
+ if(tipo==="vencimientos"&&!item)form.elements.dia.value="10";
+ dlg.showModal();
+}
+async function save(){
+ try{await escribir(key,{items});toast("Cambios guardados");render();}
+ catch(e){console.error(e);toast("No se pudo guardar. Revisá tu conexión.",3500);}
+}
+async function toggle(item){if(tipo==="compras")item.comprado=!item.comprado;else item.completado=!item.completado;await save();}
+form.addEventListener("submit",async e=>{
+ e.preventDefault();const data={id:editando?.id||crypto.randomUUID(),updated:Date.now()};
+ fields.forEach(([name])=>data[name]=form.elements[name].value.trim());
+ if(editando)items=items.map(x=>x.id===editando.id?{...x,...data}:x);else items.push(data);
+ dlg.close();await save();
+});
+$("#add-item").addEventListener("click",()=>open());
+iniciar(async()=>{const d=await leer(key);items=d?.items||[];render();makeForm();});
