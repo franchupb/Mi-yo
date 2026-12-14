@@ -5,7 +5,7 @@ let accounts=[],editing=null;
 const currencyNames={ARS:"Pesos argentinos",USD:"Dólares estadounidenses",EUR:"Euros",BRL:"Reales brasileños",UYU:"Pesos uruguayos",CLP:"Pesos chilenos",GBP:"Libras esterlinas"};
 const fmt=(value,currency)=>new Intl.NumberFormat("es-AR",{style:"currency",currency:currency in currencyNames?currency:"USD",minimumFractionDigits:2,maximumFractionDigits:2}).format(value).replace(currency in currencyNames?new Intl.NumberFormat("es-AR",{style:"currency",currency,minimumFractionDigits:2,maximumFractionDigits:2}).format(0):"USD","").trim();
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
-function money(value,currency){try{return new Intl.NumberFormat("es-AR",{style:"currency",currency:currencyNames[currency]?currency:"USD",minimumFractionDigits:2,maximumFractionDigits:2}).format(value);}catch{return Number(value).toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+currency;}}
+function money(value,currency){const amount=Number(value).toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});try{if(currencyNames[currency])return new Intl.NumberFormat("es-AR",{style:"currency",currency,minimumFractionDigits:2,maximumFractionDigits:2}).format(value);}catch{}return amount+" "+currency;}
 function render(){
  list.replaceChildren();
  $("#account-count").textContent=accounts.length+" "+(accounts.length===1?"cuenta":"cuentas");
