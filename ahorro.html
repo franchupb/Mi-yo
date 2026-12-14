@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reto de ahorro - mi yo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="esperando">
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="index.html">mi yo</a>
+      <nav aria-label="Principal">
+        <a href="index.html">Inicio</a>
+        <a href="calendario.html">Calendario</a>
+        <a href="ahorro.html" aria-current="page">Ahorro</a>
+      </nav>
+      <div id="usuario"></div>
+    </div>
+  </header>
+
+  <main class="wrap ahorro">
+    <section class="resumen">
+      <h1>Reto de ahorro</h1>
+      <p class="sub" id="regla"></p>
+
+      <div class="cifras">
+        <div>
+          <span class="gran" id="dinero">$ 0</span>
+          <span class="et">ahorrados de <span id="meta"></span></span>
+        </div>
+        <div>
+          <span class="gran" id="cuenta">0</span>
+          <span class="et">de 100 números tachados</span>
+        </div>
+      </div>
+
+      <div class="barras">
+        <div>
+          <div class="rot"><span>Números tachados</span><span id="pct-num"></span></div>
+          <div class="prog" id="prog-num" role="progressbar" aria-label="Números tachados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barra-num"></i></div>
+        </div>
+        <div>
+          <div class="rot"><span>Dinero ahorrado</span><span id="pct-din"></span></div>
+          <div class="prog din" id="prog-din" role="progressbar" aria-label="Dinero ahorrado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barra-din"></i></div>
+        </div>
+      </div>
+
+      <ul class="datos">
+        <li>Faltan <b id="faltan-num">100</b> números</li>
+        <li>Falta ahorrar <b id="falta-din"></b></li>
+        <li>Ahorrado este mes <b id="este-mes">$ 0</b></li>
+      </ul>
+
+      <p class="fin" id="fin" hidden>Tachaste los 100 números. Completaste el reto.</p>
+    </section>
+
+    <section>
+      <div class="herramientas">
+        <label class="chk"><input type="checkbox" id="ver-monto" checked> Mostrar el monto en cada casilla</label>
+        <button class="btn peligro" id="reiniciar" type="button">Empezar de cero</button>
+      </div>
+      <div class="grilla" id="grilla" style="margin-top:16px"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/ahorro.js"></script>
+</body>
+</html>

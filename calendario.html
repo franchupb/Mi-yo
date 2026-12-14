@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendario - mi yo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="esperando">
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="index.html">mi yo</a>
+      <nav aria-label="Principal">
+        <a href="index.html">Inicio</a>
+        <a href="calendario.html" aria-current="page">Calendario</a>
+        <a href="ahorro.html">Ahorro</a>
+      </nav>
+      <div id="usuario"></div>
+    </div>
+  </header>
+
+  <main class="wrap cal">
+    <aside class="lateral">
+      <section class="panel">
+        <h2>Hoy</h2>
+        <p class="sub" id="hoy-fecha"></p>
+        <ul class="lista" id="hoy-lista"></ul>
+      </section>
+      <section class="panel">
+        <h2>Próximos 7 días</h2>
+        <ul class="lista" id="prox-lista"></ul>
+      </section>
+      <section class="panel">
+        <h2>Categorías</h2>
+        <div id="filtros"></div>
+        <button class="btn mini" id="avisos" type="button">Activar avisos del navegador</button>
+        <p class="nota">Los avisos suenan mientras esta página esté abierta.</p>
+      </section>
+    </aside>
+
+    <section class="principal">
+      <div class="barra">
+        <div class="grupo">
+          <button class="btn" id="prev" type="button" aria-label="Anterior">&lsaquo;</button>
+          <button class="btn" id="hoy" type="button">Hoy</button>
+          <button class="btn" id="next" type="button" aria-label="Siguiente">&rsaquo;</button>
+        </div>
+        <h1 class="titulo-cal" id="titulo"></h1>
+        <div class="seg" role="group" aria-label="Vista del calendario">
+          <button type="button" data-vista="mes">Mes</button>
+          <button type="button" data-vista="semana">Semana</button>
+          <button type="button" data-vista="dia">Día</button>
+          <button type="button" data-vista="agenda">Agenda</button>
+        </div>
+      </div>
+      <div class="barra2">
+        <input type="search" id="buscar" placeholder="Buscar por título, lugar o notas" aria-label="Buscar eventos">
+        <button class="btn primario" id="nuevo" type="button">Nuevo evento</button>
+      </div>
+      <div id="vista"></div>
+    </section>
+  </main>
+
+  <dialog id="dlg">
+    <form id="frm" novalidate>
+      <div class="dlg-h">
+        <h3 id="dlg-t">Nuevo evento</h3>
+        <button class="btn mini" id="cerrar" type="button" aria-label="Cerrar">Cerrar</button>
+      </div>
+      <div class="dlg-b">
+        <label>Título<input name="titulo" maxlength="120" placeholder="Ej: Reunión con el equipo" required></label>
+        <div class="fila2">
+          <label>Categoría<select name="categoria"></select></label>
+          <label>Prioridad
+            <select name="prioridad">
+              <option value="normal">Normal</option>
+              <option value="alta">Alta</option>
+            </select>
+          </label>
+        </div>
+        <div class="fila2">
+          <label>Fecha<input type="date" name="fecha" required></label>
+          <label>Termina el (si dura varios días)<input type="date" name="fechaFin"></label>
+        </div>
+        <label class="chk"><input type="checkbox" name="todoElDia"> Todo el día</label>
+        <div class="fila2" id="horas">
+          <label>Desde<input type="time" name="horaInicio"></label>
+          <label>Hasta<input type="time" name="horaFin"></label>
+        </div>
+        <label>Lugar<input name="lugar" maxlength="120" placeholder="Dirección, sala o link"></label>
+        <label>Notas<textarea name="notas" rows="3" maxlength="1000"></textarea></label>
+        <div class="fila2">
+          <label>Se repite
+            <select name="repite">
+              <option value="nunca">No se repite</option>
+              <option value="diaria">Todos los días</option>
+              <option value="laborales">Lunes a viernes</option>
+              <option value="semanal">Todas las semanas</option>
+              <option value="mensual">Todos los meses</option>
+              <option value="anual">Todos los años</option>
+            </select>
+          </label>
+          <label>Repetir hasta<input type="date" name="repiteHasta"></label>
+        </div>
+        <div class="fila2">
+          <label>Recordatorio
+            <select name="recordatorio">
+              <option value="">Sin recordatorio</option>
+              <option value="0">A la hora del evento</option>
+              <option value="10">10 minutos antes</option>
+              <option value="30">30 minutos antes</option>
+              <option value="60">1 hora antes</option>
+              <option value="1440">1 día antes</option>
+            </select>
+          </label>
+          <label class="chk"><input type="checkbox" name="esTarea"> Es una tarea (se puede tildar)</label>
+        </div>
+        <label class="chk" id="hecho-wrap" hidden><input type="checkbox" name="hecho"> Ya está hecha (para esta fecha)</label>
+      </div>
+      <div class="dlg-f">
+        <button class="btn peligro" id="borrar" type="button" hidden>Eliminar</button>
+        <span class="esp"></span>
+        <button class="btn" id="cancelar" type="button">Cancelar</button>
+        <button class="btn primario" type="submit">Guardar evento</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/calendario.js"></script>
+</body>
+</html>

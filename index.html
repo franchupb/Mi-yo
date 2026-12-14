@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mi yo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="esperando">
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="index.html">mi yo</a>
+      <nav aria-label="Principal">
+        <a href="index.html" aria-current="page">Inicio</a>
+        <a href="calendario.html">Calendario</a>
+        <a href="ahorro.html">Ahorro</a>
+      </nav>
+      <div id="usuario"></div>
+    </div>
+  </header>
+
+  <main class="wrap portada">
+    <h1>mi yo</h1>
+    <p class="sub" id="saludo"></p>
+
+    <div class="tablero">
+      <a class="bloque" href="calendario.html">
+        <h2>Calendario</h2>
+        <p class="sub" id="cal-resumen">Cargando tu día...</p>
+        <ul class="lista" id="cal-lista"></ul>
+      </a>
+
+      <a class="bloque" href="ahorro.html">
+        <h2>Reto de ahorro</h2>
+        <div class="puntos" id="puntos" aria-hidden="true"></div>
+        <div>
+          <div class="cifra" id="aho-cifra">$ 0</div>
+          <p class="sub" id="aho-resumen">Cargando...</p>
+        </div>
+      </a>
+
+      <div class="bloque vacio">
+        <h2>Lugar para tu próxima página</h2>
+        <p class="sub">Para sumar otra sección, creá un archivo .html nuevo en la carpeta public y agregá su link en el menú de arriba.</p>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="js/index.js"></script>
+</body>
+</html>
