@@ -20,6 +20,7 @@
    if(side){btn=document.createElement("button");btn.id="theme-toggle";btn.type="button";btn.className="theme-toggle";btn.innerHTML="🌙 <span>Modo oscuro</span>";side.prepend(btn);}
   }
   apply(root.dataset.theme);
+  if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("PWA no disponible:",err));}
   btn?.addEventListener("click",()=>{
    const next=root.dataset.theme==="dark"?"light":"dark";
    localStorage.setItem(KEY,next);apply(next);
