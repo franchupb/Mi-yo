@@ -1,5 +1,5 @@
-const CACHE="my-franchupb-shell-v1";
-const CORE=["/","/index.html","/calendario.html","/ahorro.html","/horarios.html","/materias.html","/estilos.css","/theme.js","/index.js","/calendario.js","/ahorro.js","/horarios.js","/materias.js","/nube.js","/firebase-config.js","/manifest.json","/icono-app.svg"];
+const CACHE="my-franchupb-shell-v2";
+const CORE=["/","/index.html","/calendario.html","/ahorro.html","/horarios.html","/materias.html","/pendientes.html","/vencimientos.html","/compras.html","/notas.html","/fechas.html","/cuenta.html","/estilos.css","/theme.js","/index.js","/calendario.js","/ahorro.js","/horarios.js","/materias.js","/organizador.js","/cuenta.js","/nube.js","/firebase-config.js","/manifest.json","/icono-app.svg"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",event=>{
