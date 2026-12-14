@@ -38,7 +38,7 @@ function render(){
   const meta=el("div","organizer-meta");
   const addMeta=(s)=>{if(s)meta.append(el("span","soft-badge",s));};
   if(tipo==="pendientes"){addMeta(item.categoria);addMeta(item.prioridad);addMeta(item.fecha?new Date(item.fecha+"T12:00:00").toLocaleDateString("es-AR"):"Sin fecha límite");}
-  if(tipo==="vencimientos"){addMeta(item.categoria);addMeta("Vence el día "+item.dia);addMeta(item.importe?new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:2}).format(Number(item.importe)):"Importe sin definir");}
+  if(tipo==="vencimientos"){addMeta(item.categoria);addMeta("Vence el día "+item.dia);addMeta(item.importe?new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:2}).format(Number(item.importe)):"Importe sin definir");addMeta(item.pagadoMes===new Date().toISOString().slice(0,7)?"Pagado este mes":"Pendiente este mes");}
   if(tipo==="compras"){addMeta(item.categoria);addMeta(item.cantidad);}
   if(tipo==="notas")addMeta(item.categoria);
   if(tipo==="fechas"){addMeta(item.categoria);addMeta(item.fecha?new Date(item.fecha+"T12:00:00").toLocaleDateString("es-AR"):"");if(item.repite==="Sí")addMeta("Anual");}
@@ -47,8 +47,8 @@ function render(){
   if(item.enlace){const a=el("a","organizer-link",item.enlace);a.href=item.enlace;a.target="_blank";a.rel="noopener noreferrer";card.append(a);}
   const actions=el("div","organizer-actions");
   if(tipo==="compras"||tipo==="pendientes"){const done=el("button","btn mini",tipo==="compras"?(item.comprado?"↶ Desmarcar":"✓ Comprado"):(item.completado?"↶ Reabrir":"✓ Marcar hecho"));done.addEventListener("click",()=>toggle(item));actions.append(done);}
-  if(tipo==="vencimientos"){const paid=el("button","btn mini",item.pagado?"↶ Pendiente":"✓ Pagado este mes");paid.addEventListener("click",()=>{item.pagado=!item.pagado;save();});actions.append(paid);}
-  card.append(actions);list.append(card);
+  if(tipo==="vencimientos"){const mes=new Date().toISOString().slice(0,7),pagado=item.pagadoMes===mes;const paid=el("button","btn mini",pagado?"↶ Marcar pendiente":"✓ Pagado este mes");paid.addEventListener("click",()=>{item.pagadoMes=pagado?"":mes;save();});actions.append(paid);}
+  const del=el("button","btn mini peligro","Eliminar");del.type="button";del.addEventListener("click",async()=>{if(!confirm("¿Eliminar este registro?"))return;items=items.filter(x=>x.id!==item.id);await save();});actions.append(del);card.append(actions);list.append(card);
  });
 }
 function open(item=null){
