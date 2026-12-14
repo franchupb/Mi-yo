@@ -3,30 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>mi yo</title>
+  <title>Inicio · My Franchupb</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./estilos.css">
 </head>
 <body class="esperando">
-  <header class="top">
-    <div class="wrap">
-      <a class="logo" href="index.html">mi yo</a>
-      <nav aria-label="Principal">
-        <a href="index.html" aria-current="page">Inicio</a>
-        <a href="calendario.html">Calendario</a>
-        <a href="ahorro.html">Ahorro</a>
-      </nav>
-      <div id="usuario"></div>
-    </div>
-  </header>
+  <aside class="app-sidebar">
+  <a class="brand" href="index.html"><span class="brand-mark">MF</span><span class="brand-name">My Franchupb<small>MI ESPACIO PERSONAL</small></span></a>
+  <div class="side-label">GENERAL</div>
+  <nav class="side-nav" aria-label="Principal">
+    <a href="index.html" aria-current="page"><span class="nav-icon">⌂</span>Inicio</a>
+    <a href="calendario.html" ><span class="nav-icon">▦</span>Calendario</a>
+    <a href="ahorro.html" ><span class="nav-icon">$</span>Ahorro</a>
+  </nav>
+  <div class="sidebar-bottom"><div class="side-label">TU ESPACIO</div><p>Un lugar para organizar tus días, objetivos y proyectos.</p><div id="usuario"></div></div>
+</aside>
 
-  <main class="wrap portada">
-    <h1>mi yo</h1>
+  <main class="wrap portada page-content">
+    <div class="eyebrow">TU PANEL PERSONAL</div><h1>My Franchupb<span class="title-dot">.</span></h1>
     <p class="sub" id="saludo"></p>
 
-    <div class="tablero">
+    <div class="tablero dashboard-grid">
       <a class="bloque" href="calendario.html">
         <h2>Calendario</h2>
         <p class="sub" id="cal-resumen">Cargando tu día...</p>
@@ -43,8 +42,8 @@
       </a>
 
       <div class="bloque vacio">
-        <h2>Lugar para tu próxima página</h2>
-        <p class="sub">Para sumar otra sección, creá un archivo .html nuevo en la raíz del repositorio y agregá su link en el menú de arriba.</p>
+        <h2>Tu espacio, en expansión</h2>
+        <p class="sub">Próximamente vas a encontrar acá nuevas herramientas para organizar tus proyectos y tu día a día.</p>
       </div>
     </div>
   </main>
