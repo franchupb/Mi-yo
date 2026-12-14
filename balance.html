@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Balance · My Franchupb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./estilos.css">
+<meta name="theme-color" content="#f4f6fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Franchupb">
+<link rel="apple-touch-icon" href="./icono-app.svg">
+<link rel="manifest" href="./manifest.json">
+<script>try{const t=localStorage.getItem("myFranchupb-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}catch(e){document.documentElement.dataset.theme="light";}</script>
+</head>
+<body class="esperando">
+<aside class="app-sidebar">
+<a class="brand" href="index.html"><span class="brand-mark">MF</span><span class="brand-name">My Franchupb<small>MI ESPACIO PERSONAL</small></span></a>
+<div class="side-label">GENERAL</div>
+<nav class="side-nav" aria-label="Principal">
+<a href="index.html"><span class="nav-icon">⌂</span>Inicio</a>
+<a href="calendario.html"><span class="nav-icon">▦</span>Calendario</a>
+<a href="horarios.html"><span class="nav-icon">◷</span>Horarios semanales</a>
+<a href="materias.html"><span class="nav-icon">▤</span>Materias</a>
+<a href="balance.html" aria-current="page"><span class="nav-icon">◉</span>Balance</a>
+<a href="notas.html"><span class="nav-icon">✎</span>Notas rápidas</a>
+<a href="fechas.html"><span class="nav-icon">▣</span>Fechas y datos importantes</a>
+<a href="ahorro.html"><span class="nav-icon">◈</span>Ahorro</a>
+<a href="cuenta.html"><span class="nav-icon">⚙</span>Mi cuenta / Configuración</a>
+</nav>
+<div class="sidebar-bottom"><div class="side-label">TU ESPACIO</div><p>Un lugar para organizar tus días, objetivos y proyectos.</p><div id="usuario"></div></div>
+</aside>
+<main class="page-content module-page" data-module="balance">
+<header class="module-hero hero-lavender">
+<span class="eyebrow">FINANZAS · CUENTAS PERSONALES</span>
+<h1>Mi balance</h1>
+<p>Registrá tus cuentas y consultá cuánto dinero tenés en cada moneda, todo en un solo lugar.</p>
+<button class="btn primario" id="add-account" type="button">＋ Agregar cuenta</button>
+</header>
+<section class="balance-summary" aria-label="Totales por moneda">
+<div class="section-heading"><div><h2>Dinero disponible</h2><p class="sub">Los totales se muestran por separado. No se convierten monedas automáticamente.</p></div><span class="soft-badge" id="account-count">0 cuentas</span></div>
+<div id="currency-totals" class="currency-totals"><p class="sub">Todavía no hay cuentas cargadas.</p></div>
+</section>
+<section class="module-card">
+<div class="section-heading"><div><h2>Mis cuentas</h2><p class="sub">Bancos, efectivo, billeteras virtuales, ahorros u otras cuentas.</p></div><span class="soft-badge" id="account-caption">0 registradas</span></div>
+<div id="account-list" class="balance-grid"></div>
+<div id="empty-accounts" class="empty-state">Todavía no agregaste cuentas. Cargá la primera para empezar a ver tu balance.</div>
+</section>
+</main>
+<dialog id="account-dialog" class="balance-dialog">
+<form id="account-form">
+<div class="dlg-h"><h3 id="dialog-title">Agregar cuenta</h3><button class="btn mini" id="close-dialog" type="button">Cerrar</button></div>
+<div class="dlg-b">
+<label class="field-label">Nombre de la cuenta<input name="nombre" type="text" maxlength="70" placeholder="Ej. Banco, efectivo, billetera virtual" required></label>
+<div class="balance-fields">
+<label class="field-label">Tipo de cuenta<select name="tipo"><option>Banco</option><option>Efectivo</option><option>Billetera virtual</option><option>Ahorro / inversión</option><option>Otra</option></select></label>
+<label class="field-label">Moneda<select name="moneda"><option value="ARS">ARS · Peso argentino</option><option value="USD">USD · Dólar estadounidense</option><option value="EUR">EUR · Euro</option><option value="BRL">BRL · Real brasileño</option><option value="UYU">UYU · Peso uruguayo</option><option value="CLP">CLP · Peso chileno</option><option value="GBP">GBP · Libra esterlina</option><option value="otra">Otra moneda</option></select></label>
+</div>
+<label class="field-label" id="custom-currency-wrap" hidden>Código o nombre de moneda<input name="monedaOtra" type="text" maxlength="12" placeholder="Ej. CAD"></label>
+<label class="field-label">Dinero disponible<input name="saldo" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" required></label>
+<label class="field-label">Detalle (opcional)<textarea name="detalle" rows="3" maxlength="300" placeholder="Alias, últimos dígitos, ubicación u otra referencia. No ingreses claves ni datos sensibles."></textarea></label>
+<div class="dlg-f"><button class="btn" id="cancel-dialog" type="button">Cancelar</button><button class="btn primario" type="submit">Guardar cuenta</button></div>
+</div>
+</form>
+</dialog>
+<script src="./theme.js"></script>
+<script type="module" src="./balance.js"></script>
+</body>
+</html>
