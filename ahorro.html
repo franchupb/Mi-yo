@@ -2,12 +2,21 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ahorro · My Franchupb</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./estilos.css">
+
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Franchupb">
+  <link rel="apple-touch-icon" href="./icono-app.svg">
+  <link rel="icon" type="image/svg+xml" href="./icono-app.svg">
+  <link rel="manifest" href="./manifest.json">
+  <script>try{const t=localStorage.getItem("myFranchupb-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}catch(e){document.documentElement.dataset.theme="light";}</script>
 </head>
 <body class="esperando">
   <aside class="app-sidebar">
@@ -68,6 +77,7 @@
     </section>
   </main>
 
+  <script src="./theme.js"></script>
   <script type="module" src="./ahorro.js"></script>
 </body>
 </html>
