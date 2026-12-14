@@ -565,3 +565,9 @@ input,select,textarea{border:1px solid #dfe4ed!important;border-radius:10px!impo
 :root[data-theme="dark"] .settings-row{border-color:var(--linea)}
 @media(max-width:1000px){.app-sidebar{overflow-y:auto!important}.side-nav a{min-height:42px!important}}
 @media(max-width:600px){.organizer-list{grid-template-columns:1fr}.settings-row{align-items:flex-start;flex-direction:column}}
+
+.month-tools{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.month-tools label{font-size:.78rem}
+.month-tools input{width:auto;min-width:145px}
+.month-tools strong{font:800 1rem var(--display);color:var(--tinta)}
+:root[data-theme="dark"] .month-tools strong{color:var(--tinta)}
