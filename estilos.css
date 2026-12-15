@@ -880,3 +880,22 @@ input,select,textarea{border:1px solid #dfe4ed!important;border-radius:10px!impo
 .film-library-actions .favorite-toggle{border-color:#e7c96d;color:#9a7413;background:rgba(245,205,83,.12)}
 .film-library-actions .favorite-toggle.is-favorite{background:#fff3c4;border-color:#e5bd42;color:#805d00;font-weight:800}
 :root[data-theme="dark"] .film-library-actions .favorite-toggle{color:#f2d477;border-color:#806b35;background:#302b1c}
+
+/* Materias · búsqueda, metadatos y filtros avanzados */
+.subjects-toolbar{margin-top:22px;padding:17px;border:1px solid var(--linea);border-radius:16px;background:var(--papel);display:grid;gap:14px}
+.subjects-search-row{display:flex;align-items:end;gap:10px}
+.subjects-search{flex:1;min-width:0;display:grid;gap:6px}
+.subjects-search input{min-height:44px;border-radius:11px}
+.subjects-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:11px}
+.subjects-filters label{display:grid;gap:6px;min-width:0;font-size:.78rem;font-weight:750;color:var(--tinta2)}
+.subjects-filters select{min-width:0;min-height:42px;border-radius:10px;background:var(--hoja)}
+.subjects-results{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--tinta2);font-size:.8rem}
+.subject-meta{display:flex;flex-wrap:wrap;gap:6px;position:relative;z-index:1}
+.subject-meta span,.subject-mood{padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.65);color:#667085;font-size:.7rem;font-weight:700}
+.subject-mood{margin-top:auto;background:transparent;padding:0}
+.subject-card{gap:9px}
+.subject-card h3{padding-right:25px}
+:root[data-theme="dark"] .subjects-toolbar{background:#172235;border-color:#344258}
+:root[data-theme="dark"] .subject-meta span{background:#172235;color:#c2cde0}
+:root[data-theme="dark"] .subject-mood{color:#bdc9dc}
+@media(max-width:600px){.subjects-toolbar{padding:12px}.subjects-search-row{align-items:stretch;flex-direction:column}.subjects-search-row .btn{width:100%}.subjects-filters{grid-template-columns:1fr 1fr}.subjects-results{align-items:flex-start;flex-direction:column}}
