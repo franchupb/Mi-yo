@@ -875,3 +875,8 @@ input,select,textarea{border:1px solid #dfe4ed!important;border-radius:10px!impo
 }
 @media(max-width:850px){.film-filter-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.film-filter-tools{grid-template-columns:1fr 1fr;gap:9px;padding:11px}.film-filter-tools label span{font-size:.68rem}.film-filter-tools select{font-size:.76rem;padding-left:8px}}
+
+/* Filmoteca · favoritos */
+.film-library-actions .favorite-toggle{border-color:#e7c96d;color:#9a7413;background:rgba(245,205,83,.12)}
+.film-library-actions .favorite-toggle.is-favorite{background:#fff3c4;border-color:#e5bd42;color:#805d00;font-weight:800}
+:root[data-theme="dark"] .film-library-actions .favorite-toggle{color:#f2d477;border-color:#806b35;background:#302b1c}
