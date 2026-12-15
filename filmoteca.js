@@ -22,7 +22,7 @@ function renderLibrary(){
  const box=$("#library");box.replaceChildren();
  const genreSelect=$("#library-genre"),yearSelect=$("#library-year");
  const allGenres=[...new Set(library.flatMap(x=>(x.genres||[]).map(g=>g.name).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,"es"));
- const allYears=[...new Set(library.map(x=>String(x.year||"")).filter(x=>/^\\d{4}$/.test(x)))].sort((a,b)=>b.localeCompare(a));
+ const allYears=[...new Set(library.map(x=>String(x.year||"")).filter(x=>/^\d{4}$/.test(x)))].sort((a,b)=>b.localeCompare(a));
  const fill=(select,values,label)=>{const current=select.value;select.replaceChildren(new Option(label,"all"));values.forEach(v=>select.add(new Option(v,v)));select.value=values.includes(current)?current:"all";};
  fill(genreSelect,allGenres,"Todos los géneros");fill(yearSelect,allYears,"Todos los años");
  const status=$("#library-status").value,sort=$("#library-sort").value,genre=genreSelect.value,yearValue=yearSelect.value;
