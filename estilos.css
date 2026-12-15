@@ -833,3 +833,24 @@ input,select,textarea{border:1px solid #dfe4ed!important;border-radius:10px!impo
   .episode-row{grid-template-columns:88px 17px minmax(0,1fr) !important;gap:8px !important}
   .episode-still{width:88px !important;height:50px !important;max-width:88px !important}
 }
+
+
+/* Filmoteca · navegador visual de temporadas */
+.season-browser{padding:22px 0 8px}
+.season-browser-heading{margin:0 0 18px}
+.season-browser-heading h3{font:700 clamp(1.25rem,2.5vw,1.65rem)/1.2 var(--display);margin:5px 0}
+.season-browser-heading p{margin:5px 0 0;color:var(--tinta2);font-size:.9rem}
+.season-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px}
+.season-card{display:grid;grid-template-columns:62px minmax(0,1fr) 18px;align-items:center;gap:12px;text-align:left;padding:10px;border:1px solid var(--linea);border-radius:15px;background:var(--papel);color:var(--tinta);cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s}
+.season-card:hover{transform:translateY(-2px);border-color:var(--azul);box-shadow:0 8px 22px rgba(30,45,70,.08)}
+.season-card img,.season-card-placeholder{width:62px;height:88px;object-fit:cover;border-radius:8px;background:var(--cuadro)}
+.season-card-placeholder{display:grid;place-items:center;color:var(--tinta2);font-size:1.3rem}
+.season-card-info{display:grid;gap:5px;min-width:0}
+.season-card-info strong{font-size:.9rem;line-height:1.25}
+.season-card-info small{font-size:.77rem;color:var(--tinta2)}
+.season-card-arrow{font-size:1.5rem;color:var(--tinta2);text-align:center}
+.season-back{margin:0 0 18px}
+.season-progress{margin:-8px 0 14px}
+:root[data-theme="dark"] .season-card{background:#172235;border-color:#35445b;color:#edf2fb}
+:root[data-theme="dark"] .season-card-info small{color:#bdc9dc}
+@media(max-width:520px){.season-browser{padding-top:16px}.season-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.season-card{grid-template-columns:48px minmax(0,1fr) 12px;gap:8px;padding:8px}.season-card img,.season-card-placeholder{width:48px;height:70px}.season-card-info strong{font-size:.8rem}.season-card-info small{font-size:.7rem}}
