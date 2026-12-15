@@ -161,6 +161,14 @@ function abrir(materia = null) {
   dlg.showModal();
 }
 
+function canonico(valor) {
+  if (Array.isArray(valor)) return valor.map(canonico);
+  if (valor && typeof valor === "object") {
+    return Object.fromEntries(Object.keys(valor).sort().map(k => [k, canonico(valor[k])]));
+  }
+  return valor;
+}
+
 async function persistir(nuevaLista) {
   if (guardando) throw new Error("Ya hay un guardado en curso.");
   guardando = true;
@@ -173,9 +181,9 @@ async function persistir(nuevaLista) {
     if (!comprobacion || !Array.isArray(comprobacion.materias)) {
       throw new Error("Firebase no devolvió la lista guardada.");
     }
-    const guardada = comprobacion.materias.find(m => m.id === payload.materias[payload.materias.length - 1]?.id);
-    // Al editar o eliminar, verificamos todos los campos del conjunto completo.
-    if (JSON.stringify(comprobacion.materias) !== JSON.stringify(payload.materias)) {
+    // Comparamos el contenido normalizado sin depender del orden de las propiedades del documento.
+    const recibidas = comprobacion.materias.map(normalizarMateria);
+    if (JSON.stringify(canonico(recibidas)) !== JSON.stringify(canonico(payload.materias))) {
       throw new Error("La comprobación de los datos guardados no coincide.");
     }
     return comprobacion.materias.map(normalizarMateria);
