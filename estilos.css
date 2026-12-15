@@ -648,3 +648,60 @@ input,select,textarea{border:1px solid #dfe4ed!important;border-radius:10px!impo
 :root[data-theme="light"] .balance-dialog label{color:#59677e}
 :root[data-theme="light"] .balance-dialog input,:root[data-theme="light"] .balance-dialog select,:root[data-theme="light"] .balance-dialog textarea{background:#fff;color:#202a3b;border-color:#dce2eb}
 @media(max-width:620px){.balance-fields{grid-template-columns:1fr}.balance-summary,.module-card{padding:16px}.currency-totals{grid-template-columns:1fr 1fr}}
+
+/* ===== Filmoteca ===== */
+.film-search{display:flex;gap:10px;max-width:680px;margin:22px 0 12px}
+.film-search input{flex:1;min-width:0}
+.film-type-switch,.film-filter{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.film-type-switch .active,.film-filter .active{background:var(--azul-suave);border-color:var(--azul);color:var(--tinta)}
+.film-results-wrap,.film-library{margin:0 0 22px}
+.film-results,.film-library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px}
+.film-card,.film-library-card{min-width:0;overflow:hidden;border:1px solid var(--linea);border-radius:16px;background:var(--hoja);color:var(--tinta);box-shadow:0 8px 25px rgba(30,45,70,.045)}
+.film-poster{position:relative;display:block;width:100%;padding:0;border:0;background:var(--cuadro);aspect-ratio:2/3;overflow:hidden;cursor:pointer}
+.film-poster img,.film-library-open img{width:100%;height:100%;object-fit:cover;display:block}
+.poster-placeholder{height:100%;display:grid;place-items:center;color:var(--tinta2);padding:15px;text-align:center}
+.film-kind{position:absolute;left:10px;top:10px;padding:5px 8px;border-radius:8px;background:rgba(17,26,43,.82);color:#fff;font-size:.66rem;font-weight:800;letter-spacing:.08em}
+.film-card-info{padding:13px;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.film-card-info h3,.film-library-info h3{font-size:1rem;margin:0}
+.film-year,.film-kind-text{font-size:.72rem;color:var(--tinta2);font-weight:700;letter-spacing:.06em}
+.film-tags{display:flex;gap:5px;flex-wrap:wrap}
+.film-tags span{padding:4px 7px;border-radius:20px;background:var(--azul-suave);color:var(--tinta);font-size:.7rem}
+.film-card-info p{font-size:.82rem;color:var(--tinta2);margin:2px 0 8px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.film-action{margin-top:auto}
+.film-library-card{display:grid;grid-template-columns:105px minmax(0,1fr);gap:0}
+.film-library-open{padding:0;border:0;background:var(--cuadro);width:105px;min-height:158px;cursor:pointer}
+.film-library-info{padding:12px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.film-library-info p{font-size:.76rem;color:var(--tinta2);margin:0}
+.film-library-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.tmdb-credit{padding:15px 18px;border:1px solid var(--linea);border-radius:14px;background:var(--hoja);color:var(--tinta2);font-size:.8rem;margin:18px 0 30px}
+.tmdb-credit a{color:var(--azul)}
+.film-dialog{width:min(900px,calc(100vw - 24px));max-width:none;max-height:90vh;overflow:auto;padding:0;border:1px solid var(--linea);border-radius:18px;background:var(--hoja);color:var(--tinta)}
+.film-dialog::backdrop{background:rgba(10,17,30,.7);backdrop-filter:blur(4px)}
+.film-dialog-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;background:var(--hoja);border-bottom:1px solid var(--linea)}
+.film-dialog-head h2{font-size:1.15rem;margin:0}
+.film-detail-content{padding:0 18px 20px}
+.film-detail-hero{position:relative;overflow:hidden;border-radius:0 0 15px 15px;background:var(--papel)}
+.film-backdrop{width:100%;height:210px;object-fit:cover;display:block;opacity:.68}
+.film-detail-summary{position:relative;display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;padding:0 18px 18px;margin-top:-75px}
+.film-detail-poster{width:130px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;box-shadow:0 8px 25px rgba(0,0,0,.3)}
+.film-detail-summary>div{padding-top:75px;min-width:0}
+.film-detail-summary h2{margin:7px 0 10px}
+.film-detail-summary p{font-size:.9rem;color:var(--tinta2)}
+.film-facts{font-size:.8rem!important;font-weight:700}
+.film-watched-toggle{display:flex;align-items:center;gap:10px;padding:15px;margin-top:14px;border:1px solid var(--linea);border-radius:12px;background:var(--papel)}
+.episode-section{margin-top:20px}
+.episode-section h3{margin-bottom:10px}
+.season-select{max-width:100%;margin:0 0 12px}
+.episode-list{display:grid;gap:7px}
+.episode-row{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--linea);border-radius:11px;background:var(--papel);cursor:pointer}
+.episode-row input{margin-top:4px;accent-color:var(--verde);width:18px;height:18px;flex:none}
+.episode-text{display:grid;gap:4px;min-width:0}
+.episode-text strong{font-size:.88rem}
+.episode-text small{font-size:.75rem;color:var(--tinta2)}
+:root[data-theme="dark"] .film-card,:root[data-theme="dark"] .film-library-card,:root[data-theme="dark"] .tmdb-credit{background:#1b2638;border-color:#35445b;color:#edf2fb}
+:root[data-theme="dark"] .film-card-info p,:root[data-theme="dark"] .film-library-info p{color:#bdc9dc}
+:root[data-theme="dark"] .film-tags span{background:#293956;color:#d5e0ff}
+:root[data-theme="dark"] .film-dialog,:root[data-theme="dark"] .film-dialog-head{background:#1b2638;color:#edf2fb;border-color:#35445b}
+:root[data-theme="dark"] .film-detail-hero,:root[data-theme="dark"] .episode-row,:root[data-theme="dark"] .film-watched-toggle{background:#172235;border-color:#35445b;color:#edf2fb}
+:root[data-theme="dark"] .film-detail-summary p,:root[data-theme="dark"] .episode-text small{color:#bdc9dc}
+@media(max-width:600px){.film-search{flex-direction:column}.film-search .btn{width:100%}.film-results,.film-library-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.film-library-card{grid-template-columns:82px minmax(0,1fr)}.film-library-open{width:82px;min-height:124px}.film-library-info{padding:9px}.film-library-info h3{font-size:.88rem}.film-library-actions .btn{font-size:.7rem;padding:6px}.film-detail-summary{grid-template-columns:90px minmax(0,1fr);gap:12px;padding:0 12px 14px;margin-top:-52px}.film-detail-poster{width:90px}.film-detail-summary>div{padding-top:52px}.film-backdrop{height:155px}.film-detail-summary h2{font-size:1.1rem}}
