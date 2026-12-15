@@ -705,3 +705,11 @@ input,select,textarea{border:1px solid #dfe4ed!important;border-radius:10px!impo
 :root[data-theme="dark"] .film-detail-hero,:root[data-theme="dark"] .episode-row,:root[data-theme="dark"] .film-watched-toggle{background:#172235;border-color:#35445b;color:#edf2fb}
 :root[data-theme="dark"] .film-detail-summary p,:root[data-theme="dark"] .episode-text small{color:#bdc9dc}
 @media(max-width:600px){.film-search{flex-direction:column}.film-search .btn{width:100%}.film-results,.film-library-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.film-library-card{grid-template-columns:82px minmax(0,1fr)}.film-library-open{width:82px;min-height:124px}.film-library-info{padding:9px}.film-library-info h3{font-size:.88rem}.film-library-actions .btn{font-size:.7rem;padding:6px}.film-detail-summary{grid-template-columns:90px minmax(0,1fr);gap:12px;padding:0 12px 14px;margin-top:-52px}.film-detail-poster{width:90px}.film-detail-summary>div{padding-top:52px}.film-backdrop{height:155px}.film-detail-summary h2{font-size:1.1rem}}
+
+.season-feature{display:flex;align-items:flex-start;gap:13px;padding:12px;margin:4px 0 12px;border:1px solid var(--linea);border-radius:12px;background:var(--papel)}
+.season-feature img{width:76px;aspect-ratio:2/3;object-fit:cover;border-radius:7px;flex:none}
+.season-feature strong{font-size:.95rem}.season-feature p{font-size:.8rem;color:var(--tinta2);margin:5px 0 0}
+.episode-still{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:7px;flex:none}
+@media(max-width:480px){.episode-still{width:84px}}
+:root[data-theme="dark"] .season-feature{background:#172235;border-color:#35445b;color:#edf2fb}
+:root[data-theme="dark"] .season-feature p{color:#bdc9dc}
