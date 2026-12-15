@@ -854,3 +854,24 @@ input,select,textarea{border:1px solid #dfe4ed!important;border-radius:10px!impo
 :root[data-theme="dark"] .season-card{background:#172235;border-color:#35445b;color:#edf2fb}
 :root[data-theme="dark"] .season-card-info small{color:#bdc9dc}
 @media(max-width:520px){.season-browser{padding-top:16px}.season-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.season-card{grid-template-columns:48px minmax(0,1fr) 12px;gap:8px;padding:8px}.season-card img,.season-card-placeholder{width:48px;height:70px}.season-card-info strong{font-size:.8rem}.season-card-info small{font-size:.7rem}}
+
+
+/* Filmoteca · filtros de biblioteca y ficha amplia en escritorio */
+.film-filter-tools{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:11px;margin:16px 0 20px;padding:14px;border:1px solid var(--linea);border-radius:15px;background:var(--papel)}
+.film-filter-tools label{display:grid;gap:6px;min-width:0}
+.film-filter-tools label span{font-size:.72rem;font-weight:800;letter-spacing:.045em;color:var(--tinta2)}
+.film-filter-tools select{width:100%;min-width:0;min-height:42px;border:1px solid var(--linea);border-radius:10px;padding:8px 30px 8px 10px;background:var(--hoja);color:var(--tinta);font:500 .84rem var(--texto)}
+@media(min-width:1000px){
+ .film-dialog{width:min(96vw,1540px)!important;max-width:1540px!important;max-height:92dvh!important}
+ .film-dialog-head{padding-left:30px!important;padding-right:30px!important}
+ .film-detail-content{padding-left:30px!important;padding-right:30px!important}
+ .film-detail-hero{margin-left:-30px;margin-right:-30px}
+ .season-browser{max-width:100%;padding:26px 4px 12px}
+ .season-card-grid{grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px}
+ .episode-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .episode-row{grid-template-columns:minmax(115px, .9fr) 18px minmax(0,1.1fr)!important;padding:11px!important;min-height:94px}
+ .episode-still{width:100%!important;max-width:170px!important;height:auto!important;aspect-ratio:16/9}
+ .episode-row:not(:has(.episode-still)){grid-template-columns:18px minmax(0,1fr)!important}
+}
+@media(max-width:850px){.film-filter-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.film-filter-tools{grid-template-columns:1fr 1fr;gap:9px;padding:11px}.film-filter-tools label span{font-size:.68rem}.film-filter-tools select{font-size:.76rem;padding-left:8px}}
