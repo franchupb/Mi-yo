@@ -11,6 +11,17 @@
   "background_color": "#f4f6fb",
   "theme_color": "#f4f6fb",
   "icons": [
-    { "src": "/icono-app.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "/icono-app-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icono-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }
