@@ -61,7 +61,6 @@ function girar() {
   if(!opciones.length){ $("#ruleta-ayuda").textContent="Ya probaste todos los números que quedan. Aceptá uno de los que salieron."; btnGirar.hidden=true; btnOtro.hidden=false; btnOk.hidden=false; btnOtro.disabled=true; return; }
   girando=true; btnGirar.disabled=true; btnOtro.disabled=true; btnOk.hidden=true;
   $("#ruleta-etiqueta").textContent="LA RULETA ESTÁ GIRANDO"; $("#ruleta-numero").textContent="…"; $("#ruleta-monto").textContent="Buscando tu próximo ahorro"; $("#ruleta-ayuda").textContent="Un momento…";
-  ruletaDisco.classList.remove("girando"); void ruletaDisco.offsetWidth; ruletaDisco.classList.add("girando");
   dibujarRuleta(opciones);
   const indice=Math.floor(Math.random()*opciones.length);
   const elegido=opciones[indice];
@@ -129,6 +128,7 @@ async function alternar(n) {
     b.classList.add("on", "nuevo");
   }
   b.setAttribute("aria-pressed", String(marcados.has(n)));
+  dibujarRuleta(Array.from({length:TOTAL},(_,i)=>i+1).filter(x=>!marcados.has(x) && !descartadosEnRonda.has(x)));
   actualizar();
   await guardar();
 }
