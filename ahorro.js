@@ -42,13 +42,15 @@ const ctxRuleta = ruletaDisco.getContext("2d");
 let rotacionRuleta = 0;
 function dibujarRuleta(nums) {
   const ctx=ctxRuleta, size=ruletaDisco.width, center=size/2, radius=size/2-9;
+  const oscuro=document.documentElement.dataset.theme==="dark";
   ctx.clearRect(0,0,size,size);
-  if(!nums.length){ctx.beginPath();ctx.arc(center,center,radius,0,Math.PI*2);ctx.fillStyle="#dce5f5";ctx.fill();ctx.fillStyle="#33415c";ctx.font="bold 32px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("¡Listo!",center,center);return;}
-  const step=Math.PI*2/nums.length, palette=["#243f91","#4264b8","#6684ce","#8fa7df","#d7e2fb","#b6c8ef"];
-  nums.forEach((n,i)=>{const start=-Math.PI/2+i*step,end=start+step;ctx.beginPath();ctx.moveTo(center,center);ctx.arc(center,center,radius,start,end);ctx.closePath();ctx.fillStyle=palette[i%palette.length];ctx.fill();ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=nums.length>55?1.2:3;ctx.stroke();const mid=start+step/2,rr=radius*(nums.length>65?.83:.77);ctx.save();ctx.translate(center+Math.cos(mid)*rr,center+Math.sin(mid)*rr);ctx.rotate(mid+Math.PI/2);ctx.fillStyle=i%palette.length===4?"#20345f":"#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="800 "+(nums.length>75?13:nums.length>45?16:nums.length>25?19:23)+"px sans-serif";ctx.fillText(String(n),0,0);ctx.restore();});
-  ctx.beginPath();ctx.arc(center,center,34,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.lineWidth=5;ctx.strokeStyle="#d9e2f4";ctx.stroke();ctx.fillStyle="#243f91";ctx.font="bold 19px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("MF",center,center);
+  if(!nums.length){ctx.beginPath();ctx.arc(center,center,radius,0,Math.PI*2);ctx.fillStyle=oscuro?"#293956":"#dce5f5";ctx.fill();ctx.fillStyle=oscuro?"#f0f4ff":"#33415c";ctx.font="bold 32px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("¡Listo!",center,center);return;}
+  const step=Math.PI*2/nums.length, palette=oscuro?["#91a9ff","#b2c2ff","#78cdb0","#a9a0ff","#78b8e8","#d0a9ef"]:["#243f91","#4264b8","#6684ce","#8fa7df","#d7e2fb","#b6c8ef"];
+  nums.forEach((n,i)=>{const start=-Math.PI/2+i*step,end=start+step;ctx.beginPath();ctx.moveTo(center,center);ctx.arc(center,center,radius,start,end);ctx.closePath();ctx.fillStyle=palette[i%palette.length];ctx.fill();ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=nums.length>55?1.2:3;ctx.stroke();const mid=start+step/2,rr=radius*(nums.length>65?.83:.77);ctx.save();ctx.translate(center+Math.cos(mid)*rr,center+Math.sin(mid)*rr);ctx.rotate(mid+Math.PI/2);ctx.fillStyle=oscuro?"#142039":(i%palette.length===4?"#20345f":"#fff");ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="800 "+(nums.length>75?13:nums.length>45?16:nums.length>25?19:23)+"px sans-serif";ctx.fillText(String(n),0,0);ctx.restore();});
+  ctx.beginPath();ctx.arc(center,center,34,0,Math.PI*2);ctx.fillStyle=oscuro?"#17243a":"#fff";ctx.fill();ctx.lineWidth=5;ctx.strokeStyle=oscuro?"#52678f":"#d9e2f4";ctx.stroke();ctx.fillStyle=oscuro?"#526fc9":"#243f91";ctx.font="bold 19px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("MF",center,center);
 }
 dibujarRuleta(Array.from({length:TOTAL},(_,i)=>i+1));
+new MutationObserver(()=>dibujarRuleta(Array.from({length:TOTAL},(_,i)=>i+1).filter(x=>!marcados.has(x)&&!descartadosEnRonda.has(x)))).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 const btnGirar = $("#ruleta-girar");
 const btnOtro = $("#ruleta-otro");
 const btnOk = $("#ruleta-ok");
