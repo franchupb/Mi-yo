@@ -13,6 +13,9 @@ const hoyISO = () => {
 
 const marcados = new Map(); // número -> fecha ISO en que se tachó
 const botones = new Map();
+let numeroElegido = null;
+let descartadosEnRonda = new Set();
+let girando = false;
 
 $("#regla").textContent = `Cada número que tachás es ese número por ${peso(VALOR)} guardados. Por ejemplo, el 3 son ${peso(3 * VALOR)}.`;
 $("#meta").textContent = peso(META);
@@ -34,6 +37,32 @@ for (let n = 1; n <= TOTAL; n++) {
   grilla.append(b);
 }
 
+const ruletaDisco = $("#ruleta-disco");
+const btnGirar = $("#ruleta-girar");
+const btnOtro = $("#ruleta-otro");
+const btnOk = $("#ruleta-ok");
+
+function disponibles() { return Array.from({ length: TOTAL }, (_, i) => i + 1).filter(n => !marcados.has(n) && !descartadosEnRonda.has(n)); }
+function mostrarNumero(n) { numeroElegido=n; $("#ruleta-numero").textContent=String(n); $("#ruleta-monto").textContent=peso(n*VALOR); $("#ruleta-etiqueta").textContent="SALIO EL NUMERO"; $("#ruleta-ayuda").textContent="¿Te toca este? Podés aceptarlo o probar con otro."; btnGirar.hidden=true; btnOtro.hidden=false; btnOk.hidden=false; }
+function girar() {
+  if(girando) return;
+  const opciones=disponibles();
+  if(!opciones.length){ $("#ruleta-ayuda").textContent="Ya probaste todos los números que quedan. Aceptá uno de los que salieron."; btnGirar.hidden=true; btnOtro.hidden=false; btnOk.hidden=false; btnOtro.disabled=true; return; }
+  girando=true; btnGirar.disabled=true; btnOtro.disabled=true; btnOk.hidden=true;
+  $("#ruleta-etiqueta").textContent="LA RULETA ESTÁ GIRANDO"; $("#ruleta-numero").textContent="…"; $("#ruleta-monto").textContent="Buscando tu próximo ahorro"; $("#ruleta-ayuda").textContent="Un momento…";
+  ruletaDisco.classList.remove("girando"); void ruletaDisco.offsetWidth; ruletaDisco.classList.add("girando");
+  const elegido=opciones[Math.floor(Math.random()*opciones.length)];
+  window.setTimeout(()=>{ruletaDisco.classList.remove("girando"); descartadosEnRonda.add(elegido); mostrarNumero(elegido); btnOtro.disabled=false; girando=false;},1450);
+}
+btnGirar.addEventListener("click",girar);
+btnOtro.addEventListener("click",()=>{numeroElegido=null; girar();});
+btnOk.addEventListener("click",async()=>{
+  if(numeroElegido===null||marcados.has(numeroElegido)) return;
+  const n=numeroElegido; marcados.set(n,hoyISO()); const b=botones.get(n); b.classList.add("on","nuevo"); b.setAttribute("aria-pressed","true");
+  descartadosEnRonda.clear(); numeroElegido=null; actualizar(); await guardar();
+  $("#ruleta-numero").textContent=String(n); $("#ruleta-etiqueta").textContent="¡NÚMERO TACHADO!"; $("#ruleta-monto").textContent=peso(n*VALOR)+" sumados a tu ahorro"; $("#ruleta-ayuda").textContent="¡Bien! Ya quedó marcado en tu reto.";
+  btnGirar.hidden=false; btnOtro.hidden=true; btnOtro.disabled=false; btnOk.hidden=true; btnGirar.disabled=false;
+});
 $("#ver-monto").addEventListener("change", (e) => grilla.classList.toggle("sin-monto", !e.target.checked));
 
 function actualizar() {
@@ -57,6 +86,7 @@ function actualizar() {
   $("#prog-num").setAttribute("aria-valuenow", String(Math.round(pNum)));
   $("#prog-din").setAttribute("aria-valuenow", String(Math.round(pDin)));
   $("#fin").hidden = nums.length < TOTAL;
+  if(nums.length===TOTAL){btnGirar.disabled=true;btnGirar.textContent="Reto completado";$("#ruleta-ayuda").textContent="¡Completaste los 100 números!";}else{btnGirar.disabled=false;btnGirar.textContent="Girar ruleta";}
 }
 
 async function guardar() {
@@ -88,7 +118,9 @@ async function alternar(n) {
 $("#reiniciar").addEventListener("click", async () => {
   if (!marcados.size) return toast("Todavía no tachaste ningún número.");
   if (!confirm("Esto destilda todos los números y vuelve el contador a cero. ¿Seguro?")) return;
-  marcados.clear();
+  marcados.clear(); descartadosEnRonda.clear(); numeroElegido=null;
+  $("#ruleta-numero").textContent="—"; $("#ruleta-etiqueta").textContent="TU NÚMERO"; $("#ruleta-monto").textContent="GirÁ para descubrir cuánto ahorrar"; $("#ruleta-ayuda").textContent="Cuando salga un número, podés aceptarlo o pedir otro.";
+  btnGirar.hidden=false; btnOtro.hidden=true; btnOk.hidden=true; btnOtro.disabled=false; btnGirar.disabled=false;
   botones.forEach((b) => {
     b.classList.remove("on", "nuevo");
     b.setAttribute("aria-pressed", "false");
