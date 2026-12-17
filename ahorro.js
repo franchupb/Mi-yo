@@ -55,7 +55,7 @@ function girar() {
   window.setTimeout(()=>{ruletaDisco.classList.remove("girando"); descartadosEnRonda.add(elegido); mostrarNumero(elegido); btnOtro.disabled=false; girando=false;},1450);
 }
 btnGirar.addEventListener("click",girar);
-btnOtro.addEventListener("click",()=>{numeroElegido=null; girar();});
+btnOtro.addEventListener("click",()=>{if(!disponibles().length){$("#ruleta-ayuda").textContent="No quedan otros números sin tachar. Podés aceptar este último o dejarlo para después.";return;} numeroElegido=null; girar();});
 btnOk.addEventListener("click",async()=>{
   if(numeroElegido===null||marcados.has(numeroElegido)) return;
   const n=numeroElegido; marcados.set(n,hoyISO()); const b=botones.get(n); b.classList.add("on","nuevo"); b.setAttribute("aria-pressed","true");
