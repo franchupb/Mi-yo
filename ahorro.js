@@ -38,6 +38,17 @@ for (let n = 1; n <= TOTAL; n++) {
 }
 
 const ruletaDisco = $("#ruleta-disco");
+const ctxRuleta = ruletaDisco.getContext("2d");
+let rotacionRuleta = 0;
+function dibujarRuleta(nums) {
+  const ctx=ctxRuleta, size=ruletaDisco.width, center=size/2, radius=size/2-9;
+  ctx.clearRect(0,0,size,size);
+  if(!nums.length){ctx.beginPath();ctx.arc(center,center,radius,0,Math.PI*2);ctx.fillStyle="#dce5f5";ctx.fill();ctx.fillStyle="#33415c";ctx.font="bold 32px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("¡Listo!",center,center);return;}
+  const step=Math.PI*2/nums.length, palette=["#243f91","#4264b8","#6684ce","#8fa7df","#d7e2fb","#b6c8ef"];
+  nums.forEach((n,i)=>{const start=-Math.PI/2+i*step,end=start+step;ctx.beginPath();ctx.moveTo(center,center);ctx.arc(center,center,radius,start,end);ctx.closePath();ctx.fillStyle=palette[i%palette.length];ctx.fill();ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=nums.length>55?1.2:3;ctx.stroke();const mid=start+step/2,rr=radius*(nums.length>65?.83:.77);ctx.save();ctx.translate(center+Math.cos(mid)*rr,center+Math.sin(mid)*rr);ctx.rotate(mid+Math.PI/2);ctx.fillStyle=i%palette.length===4?"#20345f":"#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="800 "+(nums.length>75?13:nums.length>45?16:nums.length>25?19:23)+"px sans-serif";ctx.fillText(String(n),0,0);ctx.restore();});
+  ctx.beginPath();ctx.arc(center,center,34,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.lineWidth=5;ctx.strokeStyle="#d9e2f4";ctx.stroke();ctx.fillStyle="#243f91";ctx.font="bold 19px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("MF",center,center);
+}
+dibujarRuleta(Array.from({length:TOTAL},(_,i)=>i+1));
 const btnGirar = $("#ruleta-girar");
 const btnOtro = $("#ruleta-otro");
 const btnOk = $("#ruleta-ok");
@@ -51,15 +62,22 @@ function girar() {
   girando=true; btnGirar.disabled=true; btnOtro.disabled=true; btnOk.hidden=true;
   $("#ruleta-etiqueta").textContent="LA RULETA ESTÁ GIRANDO"; $("#ruleta-numero").textContent="…"; $("#ruleta-monto").textContent="Buscando tu próximo ahorro"; $("#ruleta-ayuda").textContent="Un momento…";
   ruletaDisco.classList.remove("girando"); void ruletaDisco.offsetWidth; ruletaDisco.classList.add("girando");
-  const elegido=opciones[Math.floor(Math.random()*opciones.length)];
-  window.setTimeout(()=>{ruletaDisco.classList.remove("girando"); descartadosEnRonda.add(elegido); mostrarNumero(elegido); btnOtro.disabled=false; girando=false;},1450);
+  dibujarRuleta(opciones);
+  const indice=Math.floor(Math.random()*opciones.length);
+  const elegido=opciones[indice];
+  const segmento=360/opciones.length;
+  const centroSegmento=indice*segmento+segmento/2;
+  const giroObjetivo=rotacionRuleta+360*5+(360-centroSegmento);
+  ruletaDisco.style.transform="rotate("+giroObjetivo+"deg)";
+  rotacionRuleta=giroObjetivo;
+  window.setTimeout(()=>{descartadosEnRonda.add(elegido); mostrarNumero(elegido); btnOtro.disabled=false; girando=false;},1550);
 }
 btnGirar.addEventListener("click",girar);
 btnOtro.addEventListener("click",()=>{if(!disponibles().length){$("#ruleta-ayuda").textContent="No quedan otros números sin tachar. Podés aceptar este último o dejarlo para después.";return;} numeroElegido=null; girar();});
 btnOk.addEventListener("click",async()=>{
   if(numeroElegido===null||marcados.has(numeroElegido)) return;
   const n=numeroElegido; marcados.set(n,hoyISO()); const b=botones.get(n); b.classList.add("on","nuevo"); b.setAttribute("aria-pressed","true");
-  descartadosEnRonda.clear(); numeroElegido=null; actualizar(); await guardar();
+  descartadosEnRonda.clear(); numeroElegido=null; dibujarRuleta(Array.from({length:TOTAL},(_,i)=>i+1).filter(x=>!marcados.has(x))); actualizar(); await guardar();
   $("#ruleta-numero").textContent=String(n); $("#ruleta-etiqueta").textContent="¡NÚMERO TACHADO!"; $("#ruleta-monto").textContent=peso(n*VALOR)+" sumados a tu ahorro"; $("#ruleta-ayuda").textContent="¡Bien! Ya quedó marcado en tu reto.";
   btnGirar.hidden=false; btnOtro.hidden=true; btnOtro.disabled=false; btnOk.hidden=true; btnGirar.disabled=false;
 });
@@ -118,7 +136,7 @@ async function alternar(n) {
 $("#reiniciar").addEventListener("click", async () => {
   if (!marcados.size) return toast("Todavía no tachaste ningún número.");
   if (!confirm("Esto destilda todos los números y vuelve el contador a cero. ¿Seguro?")) return;
-  marcados.clear(); descartadosEnRonda.clear(); numeroElegido=null;
+  marcados.clear(); descartadosEnRonda.clear(); numeroElegido=null; dibujarRuleta(Array.from({length:TOTAL},(_,i)=>i+1)); ruletaDisco.style.transform="rotate(0deg)"; rotacionRuleta=0;
   $("#ruleta-numero").textContent="—"; $("#ruleta-etiqueta").textContent="TU NÚMERO"; $("#ruleta-monto").textContent="GirÁ para descubrir cuánto ahorrar"; $("#ruleta-ayuda").textContent="Cuando salga un número, podés aceptarlo o pedir otro.";
   btnGirar.hidden=false; btnOtro.hidden=true; btnOk.hidden=true; btnOtro.disabled=false; btnGirar.disabled=false;
   botones.forEach((b) => {
@@ -144,5 +162,6 @@ iniciar(async () => {
     console.error(e);
     toast("No pude cargar tus números. Recargá la página antes de tachar nada.", 5000);
   }
+  dibujarRuleta(Array.from({length:TOTAL},(_,i)=>i+1).filter(x=>!marcados.has(x)));
   actualizar();
 });
