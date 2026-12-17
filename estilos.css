@@ -970,3 +970,66 @@ input,select,textarea{border:1px solid #dfe4ed!important;border-radius:10px!impo
 :root[data-theme="dark"] .portada .eyebrow{
   color:#aebfff!important;
 }
+
+
+/* =========================================================
+   PALETA GLOBAL DE TEXTO · MODO OSCURO
+   Unifica todos los acentos azulados y evita texto oscuro
+   heredado de componentes diseñados para el tema claro.
+   ========================================================= */
+:root[data-theme="dark"]{
+  --tinta:#f0f4ff;
+  --tinta2:#c0cce0;
+  --azul:#b4c5ff;
+  --azul-suave:#304568;
+  --verde:#8cdbb9;
+  --sobre-azul:#111b2d;
+  --cat-personal:#b4c5ff;
+  --cat-trabajo:#ffc09a;
+  --cat-salud:#91dfbd;
+  --cat-estudio:#d0b8ff;
+  --cat-finanzas:#f1d184;
+  --cat-social:#f4b6dc;
+}
+:root[data-theme="dark"] body{
+  color:#edf2fb!important;
+}
+/* Encabezados y títulos: siempre claros sobre superficies oscuras. */
+:root[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6),
+:root[data-theme="dark"] body :is(.portada h1,.module-hero h1,.section-heading h2,.bloque h2){
+  color:#f0f4ff!important;
+}
+/* Texto de lectura y metadatos. */
+:root[data-theme="dark"] body :is(p,label,legend,small,dt,dd,figcaption,.sub,.subject-note,.empty-state,.organizer-detail,.account-detail,.currency-label,.film-card-info p,.film-library-info p,.film-detail-summary p,.episode-text small,.season-card-info small,.season-feature p,.ruleta-copy p,.ruleta-resultado span,.ruleta-ayuda){
+  color:#c0cce0!important;
+}
+/* Acentos de marca y enlaces: lavanda/celeste claro de alto contraste. */
+:root[data-theme="dark"] body :is(.eyebrow,.title-dot,.ruleta-resultado strong,.ruleta-kicker,.month-tools strong,.film-dialog a,.organizer-link,.tmdb-credit a,.portada h1 .title-dot){
+  color:#b8c9ff!important;
+}
+:root[data-theme="dark"] body a:not(.btn):not(.brand):not(.side-nav a){
+  color:#b8c9ff;
+}
+:root[data-theme="dark"] body :is(.brand,.brand-name,.side-nav a,.nav-icon,.sidebar-bottom,.side-label){
+  color:#edf2fb!important;
+}
+:root[data-theme="dark"] body .side-nav a[aria-current="page"]{
+  color:#f0f4ff!important;
+}
+/* Estados semánticos conservan su significado, con tonos accesibles. */
+:root[data-theme="dark"] body :is(.status-promocionada,.type-personal,.mood-green){
+  color:#b8f0d7!important;
+}
+:root[data-theme="dark"] body :is(.status-cursando,.mood-yellow){
+  color:#ffe6a0!important;
+}
+:root[data-theme="dark"] body :is(.favorite-toggle,.is-favorite){
+  color:#ffe18a!important;
+}
+:root[data-theme="dark"] body :is(input,select,textarea){
+  color:#f0f4ff!important;
+}
+:root[data-theme="dark"] body ::placeholder{
+  color:#9eacc4!important;
+  opacity:1;
+}
