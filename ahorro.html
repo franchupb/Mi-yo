@@ -57,6 +57,14 @@
       <p class="fin" id="fin" hidden>Tachaste los 100 números. Completaste el reto.</p>
     </section>
 
+    <section class="ruleta-ahorro" aria-labelledby="titulo-ruleta">
+      <div class="ruleta-copy"><span class="ruleta-kicker">ELEGÍ TU PRÓXIMO AHORRO</span><h2 id="titulo-ruleta">¿Qué número toca hoy?</h2><p>La ruleta elige entre todos los números que todavía no tachaste.</p></div>
+      <div class="ruleta-juego"><div class="ruleta-visual" aria-hidden="true"><div class="ruleta-disco" id="ruleta-disco"><span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span><span>✧</span></div><div class="ruleta-puntero"></div><div class="ruleta-centro">MF</div></div>
+      <div class="ruleta-resultado" aria-live="polite"><small id="ruleta-etiqueta">TU NÚMERO</small><strong id="ruleta-numero">—</strong><span id="ruleta-monto">GirÁ para descubrir cuánto ahorrar</span></div></div>
+      <div class="ruleta-acciones"><button class="btn primario" id="ruleta-girar" type="button">Girar ruleta</button><button class="btn" id="ruleta-otro" type="button" hidden>Otro</button><button class="btn primario" id="ruleta-ok" type="button" hidden>OK, tachar número</button></div>
+      <p class="ruleta-ayuda" id="ruleta-ayuda">Cuando salga un número, podés aceptarlo o pedir otro.</p>
+    </section>
+
     <section>
       <div class="herramientas">
         <label class="chk"><input type="checkbox" id="ver-monto" checked> Mostrar el monto en cada casilla</label>
