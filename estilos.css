@@ -956,3 +956,17 @@ input,select,textarea{border:1px solid #dfe4ed!important;border-radius:10px!impo
  .ruleta-acciones{grid-template-columns:1fr}
  .ruleta-acciones #ruleta-ok{grid-column:auto}
 }
+
+
+/* Contraste de la portada en modo oscuro */
+:root[data-theme="dark"] .portada h1{
+  color:#edf2ff!important;
+  text-shadow:0 2px 24px rgba(160,180,255,.08);
+}
+:root[data-theme="dark"] .portada h1 .title-dot{
+  color:#aebfff!important;
+}
+:root[data-theme="dark"] .portada>.eyebrow,
+:root[data-theme="dark"] .portada .eyebrow{
+  color:#aebfff!important;
+}
