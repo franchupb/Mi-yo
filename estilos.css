@@ -1061,3 +1061,48 @@ html[data-theme="dark"] body :is(.portada h1,.module-hero h1,.section-heading h2
   color:#ffffff!important;
   -webkit-text-fill-color:#ffffff!important;
 }
+
+
+/* CORRECCIÓN DE CONTRASTE FORZADA PARA TODA LA APP EN MODO OSCURO */
+html[data-theme="dark"] body h1,
+html[data-theme="dark"] body h1 *,
+html[data-theme="dark"] body .portada h1,
+html[data-theme="dark"] body .portada h1 *,
+html[data-theme="dark"] body .module-hero h1,
+html[data-theme="dark"] body .module-hero h1 *{
+  color:#ffffff !important;
+  -webkit-text-fill-color:#ffffff !important;
+  opacity:1 !important;
+  text-shadow:none !important;
+}
+html[data-theme="dark"] body .portada .title-dot,
+html[data-theme="dark"] body .title-dot{
+  color:#aebfff !important;
+  -webkit-text-fill-color:#aebfff !important;
+}
+html[data-theme="dark"] body .eyebrow,
+html[data-theme="dark"] body .portada .eyebrow{
+  color:#b9caff !important;
+  -webkit-text-fill-color:#b9caff !important;
+}
+/* Ningún texto común hereda tinta oscura en tarjetas, paneles o módulos. */
+html[data-theme="dark"] body,
+html[data-theme="dark"] body .page-content,
+html[data-theme="dark"] body .bloque,
+html[data-theme="dark"] body .panel,
+html[data-theme="dark"] body .module-card,
+html[data-theme="dark"] body .account-card,
+html[data-theme="dark"] body .currency-card{
+  color:#f1f5ff !important;
+}
+html[data-theme="dark"] body .sub,
+html[data-theme="dark"] body p.sub,
+html[data-theme="dark"] body .bloque p,
+html[data-theme="dark"] body .panel p,
+html[data-theme="dark"] body .module-card p{
+  color:#c8d4e8 !important;
+}
+html[data-theme="dark"] body :is(.cifra,.numero,.amount,.balance-value,.stat-value,.metric-value,.calendar-number,.day-number){
+  color:#f4f7ff !important;
+  -webkit-text-fill-color:#f4f7ff !important;
+}
