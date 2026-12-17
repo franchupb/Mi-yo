@@ -1033,3 +1033,31 @@ input,select,textarea{border:1px solid #dfe4ed!important;border-radius:10px!impo
   color:#9eacc4!important;
   opacity:1;
 }
+
+
+/* FIX DEFINITIVO: el título de portada debe ser legible en tema oscuro.
+   Se fuerza también el relleno del texto para evitar colores heredados. */
+html[data-theme="dark"] body main.portada.page-content > h1,
+html[data-theme="dark"] body main.portada.page-content > h1 *{
+  color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;
+  opacity:1!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.08)!important;
+}
+html[data-theme="dark"] body main.portada.page-content > h1 .title-dot{
+  color:#b9caff!important;
+  -webkit-text-fill-color:#b9caff!important;
+}
+html[data-theme="dark"] body main.portada.page-content > .eyebrow{
+  color:#b9caff!important;
+  -webkit-text-fill-color:#b9caff!important;
+}
+/* Acentos de marca en cualquier sección: nada de azul oscuro sobre fondo oscuro. */
+html[data-theme="dark"] body :is(.title-dot,.eyebrow,.link,.organizer-link,.tmdb-credit a,.ruleta-resultado strong,.month-tools strong,.film-year,.film-kind-text,.nav-icon,.mas,.currency-code,.account-currency){
+  color:#b9caff!important;
+  -webkit-text-fill-color:#b9caff!important;
+}
+html[data-theme="dark"] body :is(.portada h1,.module-hero h1,.section-heading h2,.bloque h2,.panel h2,.module-card h2){
+  color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;
+}
