@@ -55,6 +55,23 @@ async function cargarCalendario() {
   }
 }
 
+async function cargarBalance() {
+  const resumen = $("#balance-resumen");
+  try {
+    const [balance, vencimientos] = await Promise.all([leer("balance"), leer("vencimientos")]);
+    const cuentas = Array.isArray(balance?.accounts) ? balance.accounts : [];
+    const ars = cuentas.filter(x => x.moneda === "ARS").reduce((s, x) => s + Number(x.saldo || 0), 0);
+    const mes = `${ahora.getFullYear()}-${String(ahora.getMonth()+1).padStart(2,"0")}`;
+    const pagos = Array.isArray(vencimientos?.items) ? vencimientos.items : [];
+    const pendientes = pagos.filter(x => !(x.pagados || []).includes(mes));
+    const totalPendiente = pendientes.reduce((s,x) => s + Number(x.importe || 0), 0);
+    resumen.textContent = `${peso(ars)} en cuentas ARS · ${pendientes.length} vencimientos pendientes${totalPendiente ? " ("+peso(totalPendiente)+")" : ""}`;
+  } catch (e) {
+    console.error(e);
+    resumen.textContent = "No pude cargar el balance. Probá recargar la página.";
+  }
+}
+
 async function cargarAhorro() {
   const resumen = $("#aho-resumen");
   try {
@@ -71,5 +88,5 @@ async function cargarAhorro() {
 }
 
 iniciar(async () => {
-  await Promise.all([cargarCalendario(), cargarAhorro()]);
+  await Promise.all([cargarCalendario(), cargarAhorro(), cargarBalance()]);
 });
