@@ -1,4 +1,5 @@
 import { iniciar, leer, escribir, toast } from "./nube.js";
+import { sincronizarRetoEnBalance } from "./integraciones.js";
 
 const VALOR = 200; // cada número vale número x 200 pesos
 const TOTAL = 100;
@@ -114,9 +115,10 @@ async function guardar() {
       marcados: [...marcados.keys()].sort((a, b) => a - b),
       fechas: Object.fromEntries([...marcados].map(([n, f]) => [String(n), f])),
     });
+    await sincronizarRetoEnBalance();
   } catch (e) {
     console.error(e);
-    toast("No se pudo guardar. Revisá tu conexión y probá de nuevo.", 3500);
+    toast("El reto se guardó parcialmente o no pudo sincronizarse con Balance. Revisá la conexión.", 4500);
   }
 }
 
@@ -166,4 +168,5 @@ iniciar(async () => {
   }
   dibujarRuleta(Array.from({length:TOTAL},(_,i)=>i+1).filter(x=>!marcados.has(x)));
   actualizar();
+  try { await sincronizarRetoEnBalance(); } catch (e) { console.error("No se pudo sincronizar el reto con Balance:", e); }
 });
