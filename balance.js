@@ -1,4 +1,5 @@
 import { iniciar, leer, escribir, toast } from "./nube.js";
+import { sincronizarRetoEnBalance, RETO_BALANCE_ID } from "./integraciones.js";
 const $=s=>document.querySelector(s);
 const dialog=$("#account-dialog"),form=$("#account-form"),list=$("#account-list");
 let accounts=[],editing=null;
@@ -27,10 +28,14 @@ function render(){
   top.append(title,node("span","account-currency",account.moneda));card.append(top);
   card.append(node("div","account-balance",money(Number(account.saldo||0),account.moneda)));
   if(account.detalle)card.append(node("p","account-detail",account.detalle));
-  const actions=node("div","organizer-actions");
-  const edit=node("button","btn mini","Editar");edit.type="button";edit.addEventListener("click",()=>open(account));
-  const del=node("button","btn mini peligro","Eliminar");del.type="button";del.addEventListener("click",async()=>{if(!confirm("¿Eliminar esta cuenta del balance?"))return;accounts=accounts.filter(x=>x.id!==account.id);await save();});
-  actions.append(edit,del);card.append(actions);list.append(card);
+  if(account.id===RETO_BALANCE_ID){card.append(node("p","account-detail","Actualización automática desde tu Reto de ahorro. No hace falta cargar este saldo manualmente."));}
+  else {
+   const actions=node("div","organizer-actions");
+   const edit=node("button","btn mini","Editar");edit.type="button";edit.addEventListener("click",()=>open(account));
+   const del=node("button","btn mini peligro","Eliminar");del.type="button";del.addEventListener("click",async()=>{if(!confirm("¿Eliminar esta cuenta del balance?"))return;accounts=accounts.filter(x=>x.id!==account.id);await save();});
+   actions.append(edit,del);card.append(actions);
+  }
+  list.append(card);
  });
 }
 function open(account=null){
@@ -63,4 +68,4 @@ form.addEventListener("submit",async e=>{
  if(editing)accounts=accounts.map(a=>a.id===editing.id?item:a);else accounts.push(item);
  dialog.close();await save();
 });
-iniciar(async()=>{const data=await leer("balance");accounts=Array.isArray(data?.accounts)?data.accounts:[];render();});
+iniciar(async()=>{try{await sincronizarRetoEnBalance();}catch(e){console.error("No se pudo sincronizar el reto:",e);}const data=await leer("balance");accounts=Array.isArray(data?.accounts)?data.accounts:[];render();});
