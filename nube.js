@@ -62,6 +62,7 @@ export async function iniciar(onListo) {
   } catch (e) {
     console.error(e);
     document.body.classList.remove("esperando");
+    lecturaFallida = true;
     const codigo = e?.code ? " Código: " + e.code + "." : "";
     const detalle = e?.message ? " Detalle: " + String(e.message).slice(0, 180) : "";
     banner("No se pudo completar la carga de Firebase. Revisá la conexión y las reglas de Firestore; no se modificaron tus datos." + codigo + detalle);
