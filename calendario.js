@@ -36,9 +36,34 @@ const estado = {
 
 /* ---------- datos ---------- */
 
+async function sincronizarEventosConFechas() {
+  const actuales = await leer("fechas");
+  let registros = Array.isArray(actuales?.items) ? actuales.items : [];
+  for (const ev of estado.eventos) {
+    if (!ev.syncFecha && !ev.sourceFechaId) continue;
+    const id = ev.sourceFechaId || ev.id;
+    const item = {
+      id, titulo: ev.titulo, fecha: ev.fecha, categoria: "Personal",
+      repite: ev.repite === "anual" ? "Sí" : "No",
+      detalle: [ev.lugar, ev.notas].filter(Boolean).join(" · "),
+      updated: Date.now(), origenCalendario: true
+    };
+    const idx = registros.findIndex(x => x.id === id);
+    if (idx >= 0) registros[idx] = {...registros[idx], ...item};
+    else registros.push(item);
+    if (!ev.sourceFechaId) ev.sourceFechaId = id;
+  }
+  const idsActivos = new Set(estado.eventos.filter(x=>x.sourceFechaId).map(x=>x.sourceFechaId));
+  registros = registros.filter(x => !x.origenCalendario || idsActivos.has(x.id));
+  await escribir("fechas", {items:registros});
+  fechasItems = registros;
+}
+
+
 async function guardar() {
   try {
     await escribir("calendario", { eventos: estado.eventos });
+    await sincronizarEventosConFechas();
     toast("Guardado");
   } catch (e) {
     console.error(e);
@@ -313,6 +338,7 @@ function render() {
 const dlg = $("#dlg");
 const frm = $("#frm");
 let editando = null;
+let fechasItems = [];
 
 Object.entries(CATEGORIAS).forEach(([id, c]) => {
   const o = el("option", null, c.nombre);
@@ -342,6 +368,7 @@ function abrirModal(ev, fechaOInicio) {
   e.recordatorio.value = ev?.recordatorio ?? "";
   e.esTarea.checked = !!ev?.esTarea;
   e.hecho.checked = !!(ev?.hechos && ev.hechos[fechaOInicio]);
+  e.sincronizarFecha.checked = ev ? !!(ev.sourceFechaId || ev.syncFecha) : true;
   sincronizarForm();
   dlg.showModal();
   e.titulo.focus();
@@ -391,6 +418,8 @@ frm.addEventListener("submit", async (evento) => {
     recordatorio: e.recordatorio.value,
     esTarea: e.esTarea.checked,
     hechos,
+    sourceFechaId: editando?.sourceFechaId || "",
+    syncFecha: !!e.sincronizarFecha.checked,
   };
   if (editando) {
     const i = estado.eventos.findIndex((x) => x.id === editando.id);
@@ -407,6 +436,7 @@ $("#borrar").addEventListener("click", async () => {
   const msg = editando.repite && editando.repite !== "nunca" ? "Se borra el evento y todas sus repeticiones. ¿Seguro?" : "¿Borrar este evento?";
   if (!confirm(msg)) return;
   estado.eventos = estado.eventos.filter((x) => x.id !== editando.id);
+  if (editando.sourceFechaId) fechasItems = fechasItems.filter(x => x.id !== editando.sourceFechaId);
   dlg.close();
   render();
   await guardar();
@@ -475,8 +505,21 @@ bAvisos.addEventListener("click", async () => {
 
 iniciar(async () => {
   try {
-    const datos = await leer("calendario");
+    const [datos, fechas] = await Promise.all([leer("calendario"), leer("fechas")]);
     estado.eventos = datos?.eventos || [];
+    fechasItems = fechas?.items || [];
+    const existentes = new Set(estado.eventos.map(x => x.sourceFechaId).filter(Boolean));
+    const importados = fechasItems.filter(x => x.fecha && !existentes.has(x.id)).map(x => ({
+      id: "fecha-" + x.id, sourceFechaId: x.id, syncFecha: true,
+      titulo: x.titulo || "Fecha importante", categoria: x.categoria === "Salud" ? "salud" : x.categoria === "Otro" ? "personal" : "personal",
+      prioridad: "alta", fecha: x.fecha, fechaFin: "", todoElDia: true, horaInicio: "", horaFin: "",
+      lugar: "", notas: [x.categoria, x.detalle].filter(Boolean).join(" · "), repite: x.repite === "Sí" ? "anual" : "nunca",
+      repiteHasta: "", recordatorio: "1440", esTarea: false, hechos: {}
+    }));
+    if (importados.length) {
+      estado.eventos.push(...importados);
+      await escribir("calendario", {eventos:estado.eventos});
+    }
   } catch (e) {
     console.error(e);
     toast("No pude cargar tus eventos. Recargá la página antes de agregar nada.", 5000);
