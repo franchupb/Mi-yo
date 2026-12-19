@@ -1,8 +1,7 @@
 import { iniciar, leer } from "./nube.js";
-import { CATEGORIAS, eventosDelDia, rangoHora } from "./eventos.js";
+import { CATEGORIAS, eventosDelDia, rangoHora, feriado } from "./eventos.js";
 
 const $ = (s) => document.querySelector(s);
-const peso = (n) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n);
 const VALOR = 200;
 const TOTAL = 100;
 
@@ -29,24 +28,27 @@ async function cargarCalendario() {
     const eventos = datos?.eventos || [];
     const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
     const deHoy = eventosDelDia(eventos, hoy);
-    resumen.textContent = deHoy.length === 0 ? "No tenés nada agendado para hoy." : deHoy.length === 1 ? "Tenés 1 evento hoy." : `Tenés ${deHoy.length} eventos hoy.`;
-    deHoy.slice(0, 5).forEach(({ ev }) => {
+    const proximos = [];
+    for(let i=0;i<60 && proximos.length<4;i++){const d=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+i);const items=eventosDelDia(eventos,d);const f=feriado(d);if(items.length||f)proximos.push({d,items,f});}
+    resumen.textContent = proximos.length ? "Tus próximas fechas importantes" : "No hay fechas próximas registradas.";
+    const mostrar = proximos.flatMap(({d,items,f})=>[...(f?[{ev:{titulo:f,todoElDia:true,categoria:"personal"},fecha:d}]:[]),...items.map(it=>({...it,fecha:d}))]).slice(0,5);
+    mostrar.forEach (({ ev, fecha:dia }) => {
       const li = document.createElement("li");
       const pto = document.createElement("span");
       pto.className = "punto";
       pto.style.setProperty("--c", `var(--cat-${CATEGORIAS[ev.categoria] ? ev.categoria : "personal"})`);
       const h = document.createElement("span");
       h.className = "hora";
-      h.textContent = ev.todoElDia ? "Todo el día" : ev.horaInicio || "Sin hora";
+      h.textContent = dia ? new Intl.DateTimeFormat("es-AR",{day:"2-digit",month:"2-digit"}).format(dia) : (ev.todoElDia ? "Todo el día" : ev.horaInicio || "Sin hora");
       const t = document.createElement("span");
       t.textContent = ev.titulo;
       t.title = rangoHora(ev);
       li.append(pto, h, t);
       lista.append(li);
     });
-    if (deHoy.length > 5) {
+    if (mostrar.length > 5) {
       const li = document.createElement("li");
-      li.textContent = `y ${deHoy.length - 5} más`;
+      li.textContent = `y más fechas en el calendario`;
       lista.append(li);
     }
   } catch (e) {
@@ -55,21 +57,21 @@ async function cargarCalendario() {
   }
 }
 
-async function cargarBalance() {
-  const resumen = $("#balance-resumen");
+async function cargarFilmoteca() {
+  const resumen=$("#film-resumen"), lista=$("#film-actividad");
   try {
-    const [balance, vencimientos] = await Promise.all([leer("balance"), leer("vencimientos")]);
-    const cuentas = Array.isArray(balance?.accounts) ? balance.accounts : [];
-    const ars = cuentas.filter(x => x.moneda === "ARS").reduce((s, x) => s + Number(x.saldo || 0), 0);
-    const mes = `${ahora.getFullYear()}-${String(ahora.getMonth()+1).padStart(2,"0")}`;
-    const pagos = Array.isArray(vencimientos?.items) ? vencimientos.items : [];
-    const pendientes = pagos.filter(x => !(x.pagados || []).includes(mes));
-    const totalPendiente = pendientes.reduce((s,x) => s + Number(x.importe || 0), 0);
-    resumen.textContent = `${peso(ars)} en cuentas ARS · ${pendientes.length} vencimientos pendientes${totalPendiente ? " ("+peso(totalPendiente)+")" : ""}`;
-  } catch (e) {
-    console.error(e);
-    resumen.textContent = "No pude cargar el balance. Probá recargar la página.";
-  }
+    const datos=await leer("filmoteca");
+    const library=Array.isArray(datos?.library)?datos.library:[];
+    const complete=x=>x.type==="movie"?!!x.watched:(Number(x.number_of_episodes)>0&&(x.watchedEpisodes||[]).length>=Number(x.number_of_episodes));
+    const recientes=[...library].sort((a,b)=>Number(b.lastActivityAt||b.addedAt||0)-Number(a.lastActivityAt||a.addedAt||0));
+    const completas=recientes.filter(complete);
+    const viendo=recientes.filter(x=>x.type==="tv"&&!complete(x)&&(x.watchedEpisodes||[]).length>0);
+    resumen.textContent=library.length?library.length+" títulos guardados · "+completas.length+" completados":"Todavía no agregaste películas ni series.";
+    const add=(label,item)=>{const li=document.createElement("li");const k=document.createElement("span");k.className="hora";k.textContent=label;const t=document.createElement("span");t.textContent=item.title||"Sin título";li.append(k,t);lista.append(li);};
+    if(completas[0])add("Último visto",completas[0]);
+    if(viendo[0])add("Siguiendo",viendo[0]);
+    if(!completas.length&&!viendo.length&&recientes[0])add("Último cambio",recientes[0]);
+  } catch(e){console.error(e);resumen.textContent="No pude cargar tu biblioteca.";}
 }
 
 async function cargarAhorro() {
@@ -88,5 +90,5 @@ async function cargarAhorro() {
 }
 
 iniciar(async () => {
-  await Promise.all([cargarCalendario(), cargarAhorro(), cargarBalance()]);
+  await Promise.all([cargarCalendario(), cargarAhorro(), cargarFilmoteca()]);
 });
