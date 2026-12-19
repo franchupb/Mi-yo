@@ -59,7 +59,24 @@ function open(item=null){
  dlg.showModal();
 }
 async function save(){
- try{await escribir(key,{items});toast("Cambios guardados");render();}
+ try{
+  await escribir(key,{items});
+  if(tipo==="fechas"){
+   const datos=await leer("calendario"),eventos=Array.isArray(datos?.eventos)?datos.eventos:[];
+   const existentes=new Set(eventos.map(x=>x.sourceFechaId).filter(Boolean));
+   const convertidos=items.filter(x=>x.fecha).map(x=>({
+    id:"fecha-"+x.id,sourceFechaId:x.id,syncFecha:true,titulo:x.titulo||"Fecha importante",
+    categoria:"personal",prioridad:"alta",fecha:x.fecha,fechaFin:"",todoElDia:true,horaInicio:"",horaFin:"",
+    lugar:"",notas:[x.categoria,x.detalle].filter(Boolean).join(" · "),repite:x.repite==="Sí"?"anual":"nunca",
+    repiteHasta:"",recordatorio:"1440",esTarea:false,hechos:{}
+   }));
+   const ids=new Set(convertidos.map(x=>x.sourceFechaId));
+   const conservados=eventos.filter(x=>!x.sourceFechaId||ids.has(x.sourceFechaId));
+   const nuevos=convertidos.map(x=>{const old=conservados.find(e=>e.sourceFechaId===x.sourceFechaId);return old?{...old,...x,id:old.id,hechos:old.hechos||{}}:x;});
+   await escribir("calendario",{eventos:[...conservados.filter(x=>!x.sourceFechaId),...nuevos]});
+  }
+  toast("Cambios guardados");render();
+ }
  catch(e){console.error(e);toast("No se pudo guardar. Revisá tu conexión.",3500);}
 }
 async function toggle(item){if(tipo==="compras")item.comprado=!item.comprado;else item.completado=!item.completado;await save();}
