@@ -56,6 +56,9 @@ function extraerMaterias(datos) {
   return [];
 }
 
+const FILTER_KEY="myFranchupb-materias-filtros";
+function guardarFiltros(){try{localStorage.setItem(FILTER_KEY,JSON.stringify({q:$("#buscar-materia").value,carrera:$("#filtro-carrera").value,anio:$("#filtro-anio").value,estado:$("#filtro-estado").value,animo:$("#filtro-animo").value,orden:$("#orden-materias").value}));}catch(e){console.warn(e);}}
+function restaurarFiltros(){try{window._filtrosMaterias=JSON.parse(localStorage.getItem(FILTER_KEY)||"{}");const f=window._filtrosMaterias;$("#buscar-materia").value=f.q||"";$("#filtro-estado").value=f.estado||"";$("#filtro-animo").value=f.animo||"";$("#orden-materias").value=f.orden||"nombre";}catch(e){window._filtrosMaterias={};}}
 function actualizarFiltros() {
   const carrera = $("#filtro-carrera");
   const anio = $("#filtro-anio");
@@ -71,6 +74,9 @@ function actualizarFiltros() {
     .forEach(v => anio.add(new Option(v + "º año", String(v))));
   if ([...carrera.options].some(o => o.value === carreraSeleccionada)) carrera.value = carreraSeleccionada;
   if ([...anio.options].some(o => o.value === anioSeleccionado)) anio.value = anioSeleccionado;
+  const saved=window._filtrosMaterias||{};
+  if(saved.carrera&&[...carrera.options].some(o=>o.value===saved.carrera))carrera.value=saved.carrera;
+  if(saved.anio&&[...anio.options].some(o=>o.value===saved.anio))anio.value=saved.anio;
 }
 
 function obtenerFiltradas() {
@@ -108,7 +114,7 @@ function render() {
   $("#materias-vacias").hidden = materias.length > 0;
   $("#sin-resultados").hidden = lista.length > 0 || materias.length === 0;
   $("#cantidad-filtrada").textContent = lista.length + " de " + materias.length;
-  $("#resumen-filtros").textContent = hayFiltros ? "Resultados según tus filtros" : "Mostrando todas las materias";
+  $("#resumen-filtros").textContent = hayFiltros ? "Materias que coinciden con tus filtros" : "Mostrando todas las materias";
 
   lista.forEach(m => {
     const card = document.createElement("article");
@@ -248,12 +254,13 @@ $("#cerrar-materia").addEventListener("click", () => dlg.close());
 $("#cancelar-materia").addEventListener("click", () => dlg.close());
 
 ["#buscar-materia", "#filtro-carrera", "#filtro-anio", "#filtro-estado", "#filtro-animo", "#orden-materias"]
-  .forEach(selector => $(selector).addEventListener(selector === "#buscar-materia" ? "input" : "change", render));
+  .forEach(selector => $(selector).addEventListener(selector === "#buscar-materia" ? "input" : "change", () => { guardarFiltros(); render(); }));
 
 $("#limpiar-filtros").addEventListener("click", () => {
   $("#buscar-materia").value = "";
   ["#filtro-carrera", "#filtro-anio", "#filtro-estado", "#filtro-animo"].forEach(selector => $(selector).value = "");
   $("#orden-materias").value = "nombre";
+  guardarFiltros();
   render();
 });
 
@@ -267,6 +274,7 @@ iniciar(async () => {
     datosListos = false;
     toast("No se pudieron cargar las materias. No agregues ni edites hasta recuperar la conexión.", 6000);
   }
+  restaurarFiltros();
   actualizarFiltros();
   render();
   $("#nueva-materia").disabled = !datosListos;
