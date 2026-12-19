@@ -57,13 +57,32 @@ export async function iniciar(onListo) {
       s.textContent = "Datos sincronizados en la nube";
       c.append(s);
     }
-    yaListo = true;
     await onListo(usuario);
+    yaListo = true;
   } catch (e) {
     console.error(e);
     document.body.classList.remove("esperando");
-    banner("No se pudo conectar con Firebase. Revisá la conexión y las reglas de Firestore; no se modificaron tus datos.");
+    const codigo = e?.code ? " Código: " + e.code + "." : "";
+    const detalle = e?.message ? " Detalle: " + String(e.message).slice(0, 180) : "";
+    banner("No se pudo completar la carga de Firebase. Revisá la conexión y las reglas de Firestore; no se modificaron tus datos." + codigo + detalle);
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "btn secundario";
+    retry.textContent = "Reintentar conexión";
+    retry.addEventListener("click", () => { bannerRetry(retry, onListo); });
+    document.querySelector("main")?.prepend(retry);
   }
+}
+
+async function bannerRetry(button, onListo) {
+  button.disabled = true;
+  button.textContent = "Conectando…";
+  lecturaFallida = false;
+  cargaFirebase = null;
+  yaListo = false;
+  document.querySelectorAll(".aviso").forEach(x => x.remove());
+  button.remove();
+  await iniciar(onListo);
 }
 
 export async function leer(clave) {
