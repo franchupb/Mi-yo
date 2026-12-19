@@ -4,54 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Inicio · My Franchupb</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./estilos.css">
-
-  <meta name="theme-color" content="#f4f6fb">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Franchupb">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icono-app-180.png?v=1">
-  <link rel="icon" type="image/svg+xml" href="./icono-app.svg">
-  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#f4f6fb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Franchupb">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icono-app-180.png?v=1"><link rel="icon" type="image/svg+xml" href="./icono-app.svg"><link rel="manifest" href="./manifest.json">
   <script>try{const t=localStorage.getItem("myFranchupb-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}catch(e){document.documentElement.dataset.theme="light";}</script>
+  <style>
+  .home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:26px}.home-card{min-width:0;padding:20px;border:1px solid var(--line,rgba(120,130,160,.18));border-radius:20px;background:var(--panel,rgba(255,255,255,.78));box-shadow:0 8px 28px rgba(30,45,80,.045);color:inherit;text-decoration:none}.home-card h2{margin:0 0 8px;font-size:1.12rem}.home-card .sub{margin:0 0 12px}.home-card-wide{grid-column:1/-1}.home-list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:9px}.home-list li{display:flex;gap:10px;align-items:flex-start;line-height:1.4;font-size:.91rem}.home-date{flex:0 0 54px;font-size:.78rem;font-weight:700;opacity:.68}.home-empty{font-size:.9rem;opacity:.65;padding:8px 0}.home-week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}.home-day{min-width:0;padding:12px;border-radius:14px;background:var(--soft,rgba(130,145,180,.09))}.home-day strong{display:block;font-size:.82rem;margin-bottom:9px}.home-slot{display:block;padding:8px 0;border-top:1px solid var(--line,rgba(120,130,160,.16));font-size:.78rem;overflow-wrap:anywhere}.home-slot b{display:block;font-size:.75rem}.home-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.home-filters input,.home-filters select{width:100%;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line,rgba(120,130,160,.2));background:var(--panel,#fff);color:inherit}.home-subjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.home-subject{padding:11px;border-radius:12px;background:var(--soft,rgba(130,145,180,.09));min-width:0}.home-subject strong{display:block;overflow-wrap:anywhere}.home-subject small{display:block;margin-top:4px;opacity:.7}.home-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:.82rem}.home-link{font-weight:700;text-decoration:none}.home-film-label{min-width:88px;font-size:.75rem;font-weight:700;opacity:.7}.home-card .puntos{margin:14px 0}.home-card .cifra{font-size:1.6rem;font-weight:700}@media(max-width:760px){.home-grid{grid-template-columns:1fr}.home-card-wide{grid-column:auto}.home-week{grid-template-columns:repeat(5,minmax(118px,1fr));overflow-x:auto;padding-bottom:6px}.home-filters{grid-template-columns:1fr 1fr}.home-filters input{grid-column:1/-1}.home-subjects{grid-template-columns:1fr}}
+  </style>
 </head>
 <body class="esperando">
   <aside class="app-sidebar"><a class="brand" href="index.html"><span class="brand-mark">MF</span><span class="brand-name">My Franchupb<small>MI ESPACIO PERSONAL</small></span></a><div class="side-label">GENERAL</div><nav class="side-nav" aria-label="Principal"><a href="index.html" aria-current="page"><span class="nav-icon">⌂</span>Inicio</a><a href="calendario.html"><span class="nav-icon">▦</span>Calendario</a><a href="horarios.html"><span class="nav-icon">◷</span>Horarios semanales</a><a href="materias.html"><span class="nav-icon">▤</span>Materias</a><a href="filmoteca.html"><span class="nav-icon">▶</span>Películas y series</a><a href="notas.html"><span class="nav-icon">✎</span>Notas rápidas</a><a href="fechas.html"><span class="nav-icon">▣</span>Fechas y datos importantes</a><a href="ahorro.html"><span class="nav-icon">◈</span>Ahorro</a><a href="cuenta.html"><span class="nav-icon">⚙</span>Mi cuenta / Configuración</a></nav><div class="sidebar-bottom"><div class="side-label">TU ESPACIO</div><p>Un lugar para organizar tus días, objetivos y proyectos.</p><div id="usuario"></div></div></aside>
-
   <main class="wrap portada page-content">
-    <div class="eyebrow">TU PANEL PERSONAL</div><h1 style="color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;opacity:1!important">My Franchupb<span class="title-dot" style="color:#aebfff!important;-webkit-text-fill-color:#aebfff!important">.</span></h1>
-    <p class="sub" id="saludo"></p>
-
-    <div class="tablero dashboard-grid">
-      <a class="bloque" href="calendario.html">
-        <h2>Calendario</h2>
-        <p class="sub" id="cal-resumen">Cargando tu día...</p>
-        <ul class="lista" id="cal-lista"></ul>
-      </a>
-
-      <a class="bloque" href="ahorro.html">
-        <h2>Reto de ahorro</h2>
-        <div class="puntos" id="puntos" aria-hidden="true"></div>
-        <div>
-          <div class="cifra" id="aho-cifra">$ 0</div>
-          <p class="sub" id="aho-resumen">Cargando...</p>
-        </div>
-      </a>
-
-      <a class="bloque" href="horarios.html"><h2>Horarios semanales</h2><p class="sub">Organizá tus cursos, trabajo y actividades de lunes a viernes.</p><span class="soft-badge">Ver mi semana →</span></a>
-      <a class="bloque" href="materias.html"><h2>Mis materias</h2><p class="sub">Llevá el seguimiento de tus materias del profesorado y cómo te sentís con cada una.</p><span class="soft-badge">Ver seguimiento →</span></a>
-    
-      <a class="bloque" href="filmoteca.html"><h2>Películas y series</h2><p id="film-resumen" class="sub">Cargando tu biblioteca…</p><span class="soft-badge">Ver mi catálogo →</span><ul class="lista" id="film-actividad"></ul></a>
-      <a class="bloque" href="notas.html"><h2>Notas rápidas</h2><p class="sub">Tu bloc personal para ideas, recetas y enlaces.</p><span class="soft-badge">Abrir notas →</span></a>
-<a class="bloque" href="fechas.html"><h2>Fechas importantes</h2><p class="sub">Documentos, garantías y recordatorios anuales.</p><span class="soft-badge">Ver fechas →</span></a>
-<a class="bloque" href="cuenta.html"><h2>Mi cuenta / Configuración</h2><p class="sub">Preferencias y copia de seguridad de tus datos.</p><span class="soft-badge">Configurar →</span></a>
+    <div class="eyebrow">TU PANEL PERSONAL</div><h1 style="color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;opacity:1!important">My Franchupb<span class="title-dot" style="color:#aebfff!important;-webkit-text-fill-color:#aebfff!important">.</span></h1><p class="sub" id="saludo"></p>
+    <div class="home-grid">
+      <a class="home-card" href="calendario.html"><h2>Calendario · Próximas fechas</h2><p class="sub" id="cal-resumen">Cargando eventos…</p><ul class="home-list" id="cal-lista"></ul><div class="home-actions"><span></span><span class="home-link">Abrir calendario →</span></div></a>
+      <a class="home-card" href="ahorro.html"><h2>Reto de ahorro</h2><div class="puntos" id="puntos" aria-hidden="true"></div><div class="cifra" id="aho-cifra">$ 0</div><p class="sub" id="aho-resumen">Cargando…</p><div class="home-actions"><span></span><span class="home-link">Ver reto →</span></div></a>
+      <a class="home-card home-card-wide" href="horarios.html"><h2>Horarios semanales</h2><p class="sub">Tu semana de lunes a viernes.</p><div class="home-week" id="home-week"></div><div class="home-actions"><span id="horarios-resumen"></span><span class="home-link">Editar horarios →</span></div></a>
+      <section class="home-card home-card-wide"><h2>Mis materias</h2><p class="sub">Filtrá tus materias y consultá directamente los resultados desde el inicio.</p>
+        <div class="home-filters"><input id="home-materia-buscar" type="search" placeholder="Buscar materia, carrera…" aria-label="Buscar materias"><select id="home-materia-carrera" aria-label="Filtrar por carrera"><option value="">Todas las carreras</option></select><select id="home-materia-anio" aria-label="Filtrar por año"><option value="">Todos los años</option></select><select id="home-materia-estado" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="sin-cursar">Sin cursar</option><option value="cursando">Cursando</option><option value="promocionada">Promocionada</option><option value="mesa">En mesa</option></select><select id="home-materia-animo" aria-label="Filtrar por cómo te sentís"><option value="">Todos los indicadores</option><option value="rojo">Me cuesta</option><option value="amarillo">Ahí voy</option><option value="verde">Voy bien</option><option value="ninguno">Sin indicador</option></select><select id="home-materia-orden" aria-label="Ordenar materias"><option value="nombre">Orden alfabético</option><option value="anio">Año ascendente</option><option value="anio-desc">Año descendente</option><option value="carrera">Por carrera</option><option value="estado">Por estado</option><option value="recientes">Más recientes</option></select></div>
+        <div class="home-actions"><strong id="home-materia-cantidad">Cargando materias…</strong><button class="btn mini" id="home-materia-limpiar" type="button">Limpiar filtros</button></div><div class="home-subjects" id="home-materias"></div><p class="home-empty" id="home-materias-vacio" hidden>No hay materias que coincidan con esos filtros.</p><div class="home-actions"><span></span><a class="home-link" href="materias.html">Administrar materias →</a></div>
+      </section>
+      <a class="home-card" href="filmoteca.html"><h2>Películas y series</h2><p class="sub" id="film-resumen">Cargando tu biblioteca…</p><ul class="home-list" id="film-actividad"></ul><div class="home-actions"><span></span><span class="home-link">Abrir mi catálogo →</span></div></a>
+      <a class="home-card" href="notas.html"><h2>Notas rápidas</h2><p class="sub">Tu bloc personal para ideas, recetas y enlaces.</p><span class="home-link">Abrir notas →</span></a>
+      <a class="home-card" href="fechas.html"><h2>Fechas importantes</h2><p class="sub">Documentos, garantías y recordatorios anuales.</p><span class="home-link">Ver fechas →</span></a>
+      <a class="home-card" href="cuenta.html"><h2>Mi cuenta / Configuración</h2><p class="sub">Preferencias y copia de seguridad de tus datos.</p><span class="home-link">Configurar →</span></a>
     </div>
   </main>
-
-  <script src="./theme.js"></script>
-  <script type="module" src="./index.js"></script>
-</body>
-</html>
+  <script src="./theme.js"></script><script type="module" src="./index.js"></script>
+</body></html>
