@@ -32,7 +32,8 @@ async function cargarCalendario() {
     const proximos = [];
     for(let i=0;i<60 && proximos.length<4;i++){const d=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+i);const items=eventosDelDia(eventos,d);const f=feriado(d);if(items.length||f)proximos.push({d,items,f});}
     resumen.textContent = proximos.length ? "Tus próximas fechas importantes" : "No hay fechas próximas registradas.";
-    const mostrar = proximos.flatMap(({d,items,f})=>[...(f?[{ev:{titulo:f,todoElDia:true,categoria:"personal"},fecha:d}]:[]),...items.map(it=>({...it,fecha:d}))]).slice(0,5);
+    const todasLasFechas = proximos.flatMap(({d,items,f})=>[...(f?[{ev:{titulo:f,todoElDia:true,categoria:"personal"},fecha:d}]:[]),...items.map(it=>({...it,fecha:d}))]);
+    const mostrar = todasLasFechas.slice(0,5);
     mostrar.forEach (({ ev, fecha:dia }) => {
       const li = document.createElement("li");
       const pto = document.createElement("span");
@@ -47,7 +48,7 @@ async function cargarCalendario() {
       li.append(pto, h, t);
       lista.append(li);
     });
-    if (mostrar.length > 5) {
+    if (todasLasFechas.length > 5) {
       const li = document.createElement("li");
       li.textContent = `y más fechas en el calendario`;
       lista.append(li);
