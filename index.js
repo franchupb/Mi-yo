@@ -2,6 +2,7 @@ import { iniciar, leer } from "./nube.js";
 import { CATEGORIAS, eventosDelDia, rangoHora, feriado } from "./eventos.js";
 
 const $ = (s) => document.querySelector(s);
+const peso = (n) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n);
 const VALOR = 200;
 const TOTAL = 100;
 
