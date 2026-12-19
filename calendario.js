@@ -272,6 +272,19 @@ function itemLateral(it, dia, conFecha) {
   return li;
 }
 
+const FECHAS_ANUALES=[
+ ["01-01","Año Nuevo","feriado"],["02-14","Día de los Enamorados","festividad"],["03-08","Día Internacional de la Mujer","conmemoración"],["03-24","Día de la Memoria","feriado"],["04-02","Día del Veterano y de los Caídos en Malvinas","feriado"],["05-01","Día del Trabajador","feriado"],["05-25","Revolución de Mayo","feriado"],["06-20","Día de la Bandera","feriado"],["07-09","Día de la Independencia","feriado"],["08-17","Paso a la Inmortalidad de San Martín","feriado"],["10-12","Día del Respeto a la Diversidad Cultural","feriado"],["11-20","Día de la Soberanía Nacional","feriado"],["12-08","Inmaculada Concepción","feriado"],["12-24","Nochebuena","festividad"],["12-25","Navidad","feriado"],["12-31","Fin de año","festividad"]
+];
+function renderFechasImportantes(){
+ const box=$("#fechas-importantes");if(!box)return;box.replaceChildren();
+ const hoy=hoyDate(),limite=sumarDias(hoy,120),candidatas=[];
+ for(let y=hoy.getFullYear();y<=limite.getFullYear();y++)for(const [md,nombre,tipo] of FECHAS_ANUALES){const [m,d]=md.split("-").map(Number),fecha=new Date(y,m-1,d);if(fecha>=hoy&&fecha<=limite)candidatas.push({fecha,nombre,tipo});}
+ for(let i=0;i<=120;i++){const fecha=sumarDias(hoy,i);for(const it of eventosDelDia(estado.eventos,fecha))candidatas.push({fecha,nombre:it.ev.titulo,tipo:"personal"});}
+ candidatas.sort((a,b)=>a.fecha-b.fecha||a.nombre.localeCompare(b.nombre));
+ const unicas=new Set();candidatas.forEach(x=>{const key=fechaISO(x.fecha)+"|"+x.nombre;if(unicas.has(key))return;unicas.add(key);if(box.children.length>=10)return;const li=el("li");const date=el("span","hora",new Intl.DateTimeFormat("es-AR",{day:"2-digit",month:"short"}).format(x.fecha));const title=el("span",null,x.nombre);const badge=el("small","soft-badge",x.tipo==="personal"?"Agendado":x.tipo==="feriado"?"Feriado":x.tipo==="festividad"?"Festividad":"Fecha");li.append(date,title,badge);box.append(li);});
+ if(!box.children.length)box.append(el("li","vacio-txt","No hay fechas próximas."));
+}
+
 function renderLateral() {
   const h = hoyDate();
   const fer = feriado(h);
@@ -296,6 +309,7 @@ function renderLateral() {
   }
   if (!n) proxUl.append(el("li", "vacio-txt", "Sin eventos en la semana."));
 
+  renderFechasImportantes();
   // categorías con cantidad de eventos del mes visible
   const r = estado.ref;
   const diasMes = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
