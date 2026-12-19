@@ -1,6 +1,6 @@
 import { iniciar, leer, escribir, toast } from "./nube.js";
 const $=s=>document.querySelector(s);
-const dias=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+const dias=["Lunes","Martes","Miércoles","Jueves","Viernes"];
 let horarios=[], editando=null;
 const grid=$("#grilla-horarios"), dlg=$("#dlg-horario"), form=$("#form-horario");
 function render(){
@@ -9,7 +9,7 @@ function render(){
   const col=document.createElement("section"); col.className="day-column";
   const head=document.createElement("header"); head.className="day-head"; head.innerHTML='<span>'+dia+'</span><small>'+horarios.filter(x=>Number(x.dia)===i).length+' actividades</small>';
   const lista=document.createElement("div"); lista.className="day-items";
-  horarios.filter(x=>Number(x.dia)===i).sort((a,b)=>a.desde.localeCompare(b.desde)).forEach(item=>{
+  horarios.filter(x=>Number(x.dia)===i && Number(x.dia)<=4).sort((a,b)=>a.desde.localeCompare(b.desde)).forEach(item=>{
    const card=document.createElement("button"); card.type="button"; card.className="schedule-item type-"+item.tipo;
    const time=document.createElement("strong"); time.textContent=item.desde+" – "+item.hasta;
    const title=document.createElement("span"); title.textContent=item.titulo;
@@ -41,7 +41,7 @@ $("#nuevo-horario").addEventListener("click",()=>abrir(null,0));
 const avisados=new Set();
 function revisarRecordatorios(){
  const ahora=new Date(),dia=(ahora.getDay()+6)%7;
- horarios.filter(x=>Number(x.dia)===dia&&x.recordatorio!==""&&x.recordatorio!=null).forEach(x=>{
+ horarios.filter(x=>Number(x.dia)===dia&&dia<=4&&x.recordatorio!==""&&x.recordatorio!=null).forEach(x=>{
   const [h,m]=x.desde.split(":").map(Number);
   const objetivo=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate(),h,m).getTime()-Number(x.recordatorio)*60000;
   const clave=x.id+":"+ahora.toDateString()+":"+x.recordatorio;
@@ -56,4 +56,4 @@ $("#activar-recordatorios").addEventListener("click",async()=>{
  const p=await Notification.requestPermission();toast(p==="granted"?"Recordatorios activados. Dejá esta página abierta.":"No se activaron los recordatorios.");
 });
 $("#cerrar-horario").addEventListener("click",()=>dlg.close());$("#cancelar-horario").addEventListener("click",()=>dlg.close());
-iniciar(async()=>{try{const d=await leer("horarios");horarios=d?.horarios||[];}catch(e){console.error(e);toast("No pude cargar tus horarios.",3500);}render();revisarRecordatorios();setInterval(revisarRecordatorios,30000);});
+iniciar(async()=>{try{const d=await leer("horarios");horarios=(d?.horarios||[]).filter(x=>Number(x.dia)<=4);}catch(e){console.error(e);toast("No pude cargar tus horarios.",3500);}render();revisarRecordatorios();setInterval(revisarRecordatorios,30000);});
