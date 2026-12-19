@@ -1106,3 +1106,63 @@ html[data-theme="dark"] body :is(.cifra,.numero,.amount,.balance-value,.stat-val
   color:#f4f7ff !important;
   -webkit-text-fill-color:#f4f7ff !important;
 }
+
+
+/* INICIO · contraste de tarjetas en modo oscuro */
+html[data-theme="dark"] body .home-card,
+html[data-theme="dark"] body a.home-card,
+html[data-theme="dark"] body section.home-card{
+  background:#1b293d !important;
+  background-image:none !important;
+  border-color:#354963 !important;
+  color:#f1f5ff !important;
+  box-shadow:0 10px 30px rgba(0,0,0,.16) !important;
+}
+html[data-theme="dark"] body .home-card h2,
+html[data-theme="dark"] body .home-card strong,
+html[data-theme="dark"] body .home-card .cifra{
+  color:#f5f7ff !important;
+  -webkit-text-fill-color:#f5f7ff !important;
+}
+html[data-theme="dark"] body .home-card .sub,
+html[data-theme="dark"] body .home-card p,
+html[data-theme="dark"] body .home-card small,
+html[data-theme="dark"] body .home-card .home-empty{
+  color:#bdcbe0 !important;
+  -webkit-text-fill-color:#bdcbe0 !important;
+}
+html[data-theme="dark"] body .home-card .home-link,
+html[data-theme="dark"] body .home-card .home-date{
+  color:#b9caff !important;
+  -webkit-text-fill-color:#b9caff !important;
+}
+html[data-theme="dark"] body .home-day,
+html[data-theme="dark"] body .home-subject{
+  background:#22334b !important;
+  border-color:#3a506d !important;
+  color:#eef3ff !important;
+}
+html[data-theme="dark"] body .home-slot{
+  border-color:#3a506d !important;
+  color:#d5deed !important;
+}
+html[data-theme="dark"] body .home-filters input,
+html[data-theme="dark"] body .home-filters select{
+  background:#142137 !important;
+  border-color:#405574 !important;
+  color:#f1f5ff !important;
+}
+html[data-theme="dark"] body .home-filters option{
+  background:#142137 !important;
+  color:#f1f5ff !important;
+}
+html[data-theme="dark"] body .home-card .puntos i{
+  border-color:#8192ad !important;
+}
+html[data-theme="dark"] body .home-card .puntos i.on{
+  background:#aebfff !important;
+  border-color:#aebfff !important;
+}
+html[data-theme="dark"] body .home-card .home-subject small{
+  color:#bdcbe0 !important;
+}
