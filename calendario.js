@@ -40,7 +40,7 @@ async function sincronizarEventosConFechas() {
   const actuales = await leer("fechas");
   let registros = Array.isArray(actuales?.items) ? actuales.items : [];
   for (const ev of estado.eventos) {
-    if (!ev.syncFecha && !ev.sourceFechaId) continue;
+    if (!ev.syncFecha) continue;
     const id = ev.sourceFechaId || ev.id;
     const item = {
       id, titulo: ev.titulo, fecha: ev.fecha, categoria: "Personal",
@@ -53,7 +53,7 @@ async function sincronizarEventosConFechas() {
     else registros.push(item);
     if (!ev.sourceFechaId) ev.sourceFechaId = id;
   }
-  const idsActivos = new Set(estado.eventos.filter(x=>x.sourceFechaId).map(x=>x.sourceFechaId));
+  const idsActivos = new Set(estado.eventos.filter(x=>x.syncFecha && x.sourceFechaId).map(x=>x.sourceFechaId));
   registros = registros.filter(x => !x.origenCalendario || idsActivos.has(x.id));
   await escribir("fechas", {items:registros});
   fechasItems = registros;
