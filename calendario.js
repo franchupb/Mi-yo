@@ -273,7 +273,7 @@ function itemLateral(it, dia, conFecha) {
 }
 
 const FECHAS_ANUALES=[
- ["01-01","Año Nuevo","feriado"],["02-14","Día de los Enamorados","festividad"],["03-08","Día Internacional de la Mujer","conmemoración"],["03-24","Día de la Memoria","feriado"],["04-02","Día del Veterano y de los Caídos en Malvinas","feriado"],["05-01","Día del Trabajador","feriado"],["05-25","Revolución de Mayo","feriado"],["06-20","Día de la Bandera","feriado"],["07-09","Día de la Independencia","feriado"],["08-17","Paso a la Inmortalidad de San Martín","feriado"],["10-12","Día del Respeto a la Diversidad Cultural","feriado"],["11-20","Día de la Soberanía Nacional","feriado"],["12-08","Inmaculada Concepción","feriado"],["12-24","Nochebuena","festividad"],["12-25","Navidad","feriado"],["12-31","Fin de año","festividad"]
+ ["01-01","Año Nuevo","feriado"],["02-14","Día de los Enamorados","festividad"],["03-08","Día Internacional de la Mujer","conmemoración"],["03-24","Día de la Memoria","feriado"],["04-02","Día del Veterano y de los Caídos en Malvinas","feriado"],["05-01","Día del Trabajador","feriado"],["05-25","Revolución de Mayo","feriado"],["06-20","Día de la Bandera","feriado"],["07-09","Día de la Independencia","feriado"],["08-17","Paso a la Inmortalidad de San Martín","conmemoración"],["10-12","Día del Respeto a la Diversidad Cultural","conmemoración"],["11-20","Día de la Soberanía Nacional","conmemoración"],["12-08","Inmaculada Concepción","feriado"],["12-24","Nochebuena","festividad"],["12-25","Navidad","feriado"],["12-31","Fin de año","festividad"]
 ];
 function renderFechasImportantes(){
  const box=$("#fechas-importantes");if(!box)return;box.replaceChildren();
