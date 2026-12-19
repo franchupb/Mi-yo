@@ -31,11 +31,11 @@ function banner(texto) {
 async function cargarFirebase() {
   if (cargaFirebase) return cargaFirebase;
   cargaFirebase = (async () => {
-    const [{ initializeApp }, f] = await Promise.all([
+    const [{ initializeApp, getApps, getApp }, f] = await Promise.all([
       import(CDN + "firebase-app.js"),
       import(CDN + "firebase-firestore.js"),
     ]);
-    const app = initializeApp(firebaseConfig);
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     fbStore = f;
     db = f.getFirestore(app);
   })();
@@ -58,6 +58,7 @@ export async function iniciar(onListo) {
       c.append(s);
     }
     await onListo(usuario);
+    if (lecturaFallida) throw new Error("Una o más lecturas de Firestore fallaron durante la carga inicial.");
     yaListo = true;
   } catch (e) {
     console.error(e);
