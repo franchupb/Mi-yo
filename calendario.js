@@ -62,8 +62,8 @@ async function sincronizarEventosConFechas() {
 
 async function guardar() {
   try {
-    await escribir("calendario", { eventos: estado.eventos });
     await sincronizarEventosConFechas();
+    await escribir("calendario", { eventos: estado.eventos });
     toast("Guardado");
   } catch (e) {
     console.error(e);
@@ -436,7 +436,10 @@ $("#borrar").addEventListener("click", async () => {
   const msg = editando.repite && editando.repite !== "nunca" ? "Se borra el evento y todas sus repeticiones. ¿Seguro?" : "¿Borrar este evento?";
   if (!confirm(msg)) return;
   estado.eventos = estado.eventos.filter((x) => x.id !== editando.id);
-  if (editando.sourceFechaId) fechasItems = fechasItems.filter(x => x.id !== editando.sourceFechaId);
+  if (editando.sourceFechaId) {
+    fechasItems = fechasItems.filter(x => x.id !== editando.sourceFechaId);
+    await escribir("fechas", {items:fechasItems});
+  }
   dlg.close();
   render();
   await guardar();
