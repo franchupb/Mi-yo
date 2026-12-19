@@ -1,6 +1,6 @@
 import { iniciar, leer, toast } from "./nube.js";
 const $=s=>document.querySelector(s);
-const claves=["calendario","ahorro","horarios","materias","balance","filmoteca","pendientes","vencimientos","compras","notas","fechas"];
+const claves=["calendario","ahorro","horarios","materias","filmoteca","notas","fechas"];
 $("#settings-theme").addEventListener("click",()=>document.querySelector("#theme-toggle")?.click());
 function estadoAvisos(){
  const p=("Notification" in window)?Notification.permission:"unsupported";
