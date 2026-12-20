@@ -61,4 +61,43 @@ async function cargarFilmoteca(){
 }
 async function cargarAhorro(){try{const data=await leer("ahorro"),nums=(data?.marcados||[]).filter(n=>n>=1&&n<=TOTAL);nums.forEach(n=>puntosEl[n-1].classList.add("on"));$("#aho-cifra").textContent=peso(nums.reduce((s,n)=>s+n*VALOR,0));$("#aho-resumen").textContent=nums.length+" de "+TOTAL+" números tachados";}catch(e){console.error(e);$("#aho-resumen").textContent="No pude cargar el reto.";}}
 
-iniciar(async()=>{await Promise.all([cargarCalendario(),cargarHorarios(),cargarMaterias(),cargarFilmoteca(),cargarAhorro()]);});
+
+async function cargarResumenPersonal(){
+ try{
+  const [cal,ac,films,ah]=await Promise.all([leer("calendario"),leer("academico"),leer("filmoteca"),leer("ahorro")]);
+  const eventos=Array.isArray(cal?.eventos)?cal.eventos:[],exams=Array.isArray(ac?.examenes)?ac.examenes:[];
+  const inicio=new Date(hoy),fin=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+7);
+  const proxs=[];
+  for(let i=0;i<=7;i++){const d=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+i);for(const it of eventosDelDia(eventos,d))proxs.push({fecha:d,titulo:it.ev.titulo,tipo:"Evento",ev:it.ev});}
+  exams.filter(x=>x.fecha).forEach(x=>{const d=new Date(x.fecha+"T12:00:00");if(d>=inicio&&d<=fin)proxs.push({fecha:d,titulo:x.materia+" · "+x.tipo,tipo:"Examen"});});
+  proxs.sort((a,b)=>a.fecha-b.fecha);
+  const today=proxs.filter(x=>x.fecha.toDateString()===hoy.toDateString());
+  $("#home-today").textContent=today.length?today.length+" actividad(es) registradas para hoy.":"No tenés actividades registradas para hoy.";
+  const todayBox=$("#home-today-list");todayBox.replaceChildren();
+  today.slice(0,4).forEach(x=>{const li=document.createElement("li");li.textContent=x.tipo+" · "+x.titulo;todayBox.append(li);});
+  if(!today.length){const li=document.createElement("li");li.className="home-empty";li.textContent="Un buen momento para organizar tu día.";todayBox.append(li);}
+  const weekBox=$("#home-next-week");weekBox.replaceChildren();
+  proxs.slice(0,8).forEach(x=>{const li=document.createElement("li"),d=document.createElement("span"),t=document.createElement("span");d.className="home-date";d.textContent=fmtFecha(x.fecha);t.textContent=x.tipo+" · "+x.titulo;li.append(d,t);weekBox.append(li);});
+  if(!proxs.length){const li=document.createElement("li");li.className="home-empty";li.textContent="No hay eventos ni exámenes en los próximos 7 días.";weekBox.append(li);}
+  const tareas=eventos.flatMap(ev=>{if(!ev.esTarea)return [];return eventosDelDia([ev],hoy).map(it=>({ev,inicio:it.inicio}));});
+  const hechas=tareas.filter(x=>x.ev.hechos&&x.ev.hechos[x.inicio]).length;
+  $("#home-week-progress").textContent=tareas.length?pctText(hechas,tareas.length):"—";
+  $("#home-week-progress-text").textContent=tareas.length?hechas+" de "+tareas.length+" tareas de hoy completadas.":"Todavía no hay tareas para medir el progreso.";
+  const futuras=proxs.filter(x=>x.fecha>=hoy).sort((a,b)=>a.fecha-b.fecha),next=futuras[0];
+  if(next){const days=Math.max(0,Math.ceil((new Date(next.fecha.getFullYear(),next.fecha.getMonth(),next.fecha.getDate())-hoy)/86400000));$("#home-countdown").textContent=days===0?"¡Hoy!":days+" días";$("#home-countdown-title").textContent=next.titulo;}else{$("#home-countdown").textContent="—";$("#home-countdown-title").textContent="Agregá eventos o exámenes para activar la cuenta regresiva.";}
+  const lib=Array.isArray(films?.library)?films.library:[],done=lib.filter(x=>x.type==="movie"?!!x.watched:Number(x.number_of_episodes)>0&&(x.watchedEpisodes||[]).length>=Number(x.number_of_episodes)).length;
+  const yearNow=String(hoy.getFullYear());$("#film-resumen").textContent=lib.length?lib.length+" títulos · "+done+" completados":"Todavía no agregaste películas ni series.";
+  const approved=materias.filter(x=>x.estado==="promocionada").length;
+  $("#home-year-film")?.textContent=String(lib.filter(x=>String(x.completedAt||x.lastActivityAt||"").startsWith(yearNow)&& (x.watched||Number(x.number_of_episodes)>0&&(x.watchedEpisodes||[]).length>=Number(x.number_of_episodes))).length);
+  $("#home-year-subject")?.textContent=String(approved);
+  const nums=(ah?.marcados||[]).filter(n=>Number(n)>=1&&Number(n)<=TOTAL);
+  $("#home-today")?.setAttribute("title","Reto de ahorro: "+nums.length+" de "+TOTAL+" números completados.");
+ }catch(e){console.error("Resumen personal:",e);}
+}
+function pctText(a,b){return Math.round(a/b*100)+"%";}
+async function cargarClima(){
+ try{const res=await fetch("https://api.open-meteo.com/v1/forecast?latitude=-32.9468&longitude=-60.6393&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=America%2FArgentina%2FCordoba");if(!res.ok)throw new Error("HTTP "+res.status);const data=await res.json(),c=data.current,labels={0:"Despejado",1:"Mayormente despejado",2:"Parcialmente nublado",3:"Nublado",45:"Neblina",48:"Neblina",51:"Llovizna",53:"Llovizna",55:"Llovizna intensa",61:"Lluvia",63:"Lluvia",65:"Lluvia intensa",71:"Nieve",80:"Chaparrones",81:"Chaparrones",82:"Chaparrones intensos",95:"Tormenta"};$("#home-weather-temp").textContent=Math.round(c.temperature_2m)+"°C";$("#home-weather-desc").textContent=(labels[c.weather_code]||"Condiciones actuales")+" · Sensación "+Math.round(c.apparent_temperature)+"°C";$("#home-weather-extra").textContent="Máx. "+Math.round(data.daily.temperature_2m_max[0])+"° · Mín. "+Math.round(data.daily.temperature_2m_min[0])+"° · Humedad "+c.relative_humidity_2m+"%";
+ }catch(e){console.warn("Clima no disponible:",e);$("#home-weather-temp").textContent="No disponible";$("#home-weather-desc").textContent="No se pudo consultar el pronóstico ahora.";}
+}
+
+iniciar(async()=>{await Promise.all([cargarCalendario(),cargarHorarios(),cargarMaterias(),cargarFilmoteca(),cargarAhorro(),cargarResumenPersonal(),cargarClima()]);});
