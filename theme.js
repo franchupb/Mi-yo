@@ -3,6 +3,8 @@
  const root=document.documentElement;
  const saved=localStorage.getItem(KEY);
  const preferred=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
+ const accent=localStorage.getItem("myFranchupb-accent");
+ if(accent&&/^#[0-9a-f]{6}$/i.test(accent))root.style.setProperty("--azul",accent);
  function apply(mode){
   const theme=mode==="dark"?"dark":"light";
   root.dataset.theme=theme;
