@@ -28,7 +28,7 @@ async function cargarHorarios(){
 }
 const FILTER_KEY="myFranchupb-materias-filtros";
 let materias=[];
-function normalizarMateria(m){return {nombre:String(m.nombre??m.materia??m.name??""),carrera:String(m.carrera??m.nombreCarrera??""),anio:m.anio??m.año??null,estado:m.estado||"sin-cursar",animo:m.animo||"ninguno",notas:m.notas||""};}
+function normalizarMateria(m){const raw=m.anio??m.año??m.anioCarrera??m.year??m.ano??null,n=Number(raw);return {nombre:String(m.nombre??m.materia??m.name??""),carrera:String(m.carrera??m.nombreCarrera??m.carreraNombre??m.nombre_carrera??""),anio:raw!==null&&raw!==""&&Number.isInteger(n)&&n>=1&&n<=6?n:null,estado:m.estado||"sin-cursar",animo:m.animo||"ninguno",notas:m.notas??m.observaciones??""};}
 function leerFiltros(){try{return JSON.parse(localStorage.getItem(FILTER_KEY)||"{}");}catch{return {};}}
 function guardarFiltros(){const f={q:$("#home-materia-buscar").value,carrera:$("#home-materia-carrera").value,anio:$("#home-materia-anio").value,estado:$("#home-materia-estado").value,animo:$("#home-materia-animo").value,orden:$("#home-materia-orden").value};try{localStorage.setItem(FILTER_KEY,JSON.stringify(f));}catch(e){console.warn(e);}}
 function aplicarFiltros(){
