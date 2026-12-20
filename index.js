@@ -93,9 +93,9 @@ async function cargarResumenPersonal(){
  }catch(e){console.error("Resumen personal:",e);}
 }
 function pctText(a,b){return Math.round(a/b*100)+"%";}
-async function cargarClima(){
+function cargarFrase(){const frases=["Lo que hacés hoy construye lo que viene mañana.","No hace falta hacerlo perfecto; hace falta empezar.","La constancia convierte los pequeños avances en grandes cambios.","Organizarte también es una forma de cuidarte.","Cada paso suma, incluso los que parecen pequeños.","Aprender lleva tiempo: seguí avanzando a tu ritmo."];const dia=Math.floor(Date.UTC(hoy.getFullYear(),hoy.getMonth(),hoy.getDate())/86400000);$("#home-quote").textContent="“"+frases[((dia%frases.length)+frases.length)%frases.length]+"”";}\nasync function cargarClima(){
  try{const res=await fetch("https://api.open-meteo.com/v1/forecast?latitude=-32.9468&longitude=-60.6393&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=America%2FArgentina%2FCordoba");if(!res.ok)throw new Error("HTTP "+res.status);const data=await res.json(),c=data.current,labels={0:"Despejado",1:"Mayormente despejado",2:"Parcialmente nublado",3:"Nublado",45:"Neblina",48:"Neblina",51:"Llovizna",53:"Llovizna",55:"Llovizna intensa",61:"Lluvia",63:"Lluvia",65:"Lluvia intensa",71:"Nieve",80:"Chaparrones",81:"Chaparrones",82:"Chaparrones intensos",95:"Tormenta"};$("#home-weather-temp").textContent=Math.round(c.temperature_2m)+"°C";$("#home-weather-desc").textContent=(labels[c.weather_code]||"Condiciones actuales")+" · Sensación "+Math.round(c.apparent_temperature)+"°C";$("#home-weather-extra").textContent="Máx. "+Math.round(data.daily.temperature_2m_max[0])+"° · Mín. "+Math.round(data.daily.temperature_2m_min[0])+"° · Humedad "+c.relative_humidity_2m+"%";
  }catch(e){console.warn("Clima no disponible:",e);$("#home-weather-temp").textContent="No disponible";$("#home-weather-desc").textContent="No se pudo consultar el pronóstico ahora.";}
 }
 
-iniciar(async()=>{await Promise.all([cargarCalendario(),cargarHorarios(),cargarMaterias(),cargarFilmoteca(),cargarAhorro(),cargarResumenPersonal(),cargarClima()]);});
+iniciar(async()=>{await Promise.all([cargarCalendario(),cargarHorarios(),cargarMaterias(),cargarFilmoteca(),cargarAhorro(),cargarResumenPersonal(),cargarClima(),cargarFrase()]);});
