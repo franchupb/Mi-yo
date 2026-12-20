@@ -43,7 +43,7 @@ function normalizarMateria(origen, indice = 0) {
     estado: estados[m.estado] ? m.estado : "sin-cursar",
     animo: animos[m.animo] ? m.animo : "ninguno",
     notas: texto(m.notas ?? m.observaciones),
-    creada: Number(m.creada ?? m.createdAt) || 0,
+    creada: Number(m.creada ?? m.createdAt) || 0,\n    promocionadaAt: Number(m.promocionadaAt) || null,
   };
 }
 
@@ -208,7 +208,7 @@ form.addEventListener("submit", async (event) => {
   const item = normalizarMateria({
     id: editandoId || nuevoId(), nombre, carrera, anio,
     estado: campo("estado").value, animo, notas: campo("notas").value,
-    creada: existente?.creada || Date.now(),
+    creada: existente?.creada || Date.now(),\n    promocionadaAt: campo("estado").value === "promocionada" ? (existente?.estado === "promocionada" ? (existente.promocionadaAt || Date.now()) : Date.now()) : null,
   });
   const nuevaLista = editandoId
     ? materias.map(m => m.id === editandoId ? item : m)
