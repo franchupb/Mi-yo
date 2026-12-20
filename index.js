@@ -79,7 +79,7 @@ async function cargarResumenPersonal(){
   const weekBox=$("#home-next-week");weekBox.replaceChildren();
   proxs.slice(0,8).forEach(x=>{const li=document.createElement("li"),d=document.createElement("span"),t=document.createElement("span");d.className="home-date";d.textContent=fmtFecha(x.fecha);t.textContent=x.tipo+" · "+x.titulo;li.append(d,t);weekBox.append(li);});
   if(!proxs.length){const li=document.createElement("li");li.className="home-empty";li.textContent="No hay eventos ni exámenes en los próximos 7 días.";weekBox.append(li);}
-  const tareas=eventos.flatMap(ev=>{if(!ev.esTarea)return [];return eventosDelDia([ev],hoy).map(it=>({ev,inicio:it.inicio}));});
+  const tareas=eventos.flatMap(ev=>{if(!ev.esTarea)return [];return Array.from({length:7},(_,i)=>new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+i)).flatMap(d=>eventosDelDia([ev],d).map(it=>({ev,inicio:it.inicio})));});
   const hechas=tareas.filter(x=>x.ev.hechos&&x.ev.hechos[x.inicio]).length;
   $("#home-week-progress").textContent=tareas.length?pctText(hechas,tareas.length):"—";
   $("#home-week-progress-text").textContent=tareas.length?hechas+" de "+tareas.length+" tareas de hoy completadas.":"Todavía no hay tareas para medir el progreso.";
@@ -88,8 +88,6 @@ async function cargarResumenPersonal(){
   const lib=Array.isArray(films?.library)?films.library:[],done=lib.filter(x=>x.type==="movie"?!!x.watched:Number(x.number_of_episodes)>0&&(x.watchedEpisodes||[]).length>=Number(x.number_of_episodes)).length;
   const yearNow=String(hoy.getFullYear());$("#film-resumen").textContent=lib.length?lib.length+" títulos · "+done+" completados":"Todavía no agregaste películas ni series.";
   const approved=materias.filter(x=>x.estado==="promocionada").length;
-  $("#home-year-film")?.textContent=String(lib.filter(x=>String(x.completedAt||x.lastActivityAt||"").startsWith(yearNow)&& (x.watched||Number(x.number_of_episodes)>0&&(x.watchedEpisodes||[]).length>=Number(x.number_of_episodes))).length);
-  $("#home-year-subject")?.textContent=String(approved);
   const nums=(ah?.marcados||[]).filter(n=>Number(n)>=1&&Number(n)<=TOTAL);
   $("#home-today")?.setAttribute("title","Reto de ahorro: "+nums.length+" de "+TOTAL+" números completados.");
  }catch(e){console.error("Resumen personal:",e);}
