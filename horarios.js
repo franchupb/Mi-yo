@@ -25,18 +25,23 @@ function abrir(item,dia=0){
  editando=item;form.reset();$("#titulo-dialogo").textContent=item?"Editar horario":"Nuevo horario";$("#eliminar-horario").hidden=!item;
  form.elements.titulo.value=item?.titulo||"";form.elements.dia.value=String(item?.dia??dia);form.elements.tipo.value=item?.tipo||"estudio";form.elements.desde.value=item?.desde||"08:00";form.elements.hasta.value=item?.hasta||"09:00";form.elements.nota.value=item?.nota||"";form.elements.recordatorio.value=item?.recordatorio??"";dlg.showModal();
 }
-async function guardar(){
- try{await escribir("horarios",{horarios});toast("Horario guardado");}
- catch(e){console.error(e);toast("No se pudo guardar el horario. Revisá la conexión.",3500);}
+async function guardar(previous){
+ try{await escribir("horarios",{horarios});toast("Horario guardado");return true;}
+ catch(e){console.error(e);horarios=previous;render();toast("No se pudo guardar el horario. Se restauró la versión anterior.",4500);return false;}
 }
 form.addEventListener("submit",async e=>{
  e.preventDefault();const f=form.elements;
  if(f.hasta.value<=f.desde.value)return toast("La hora de finalización debe ser posterior.");
+ const previous=horarios.map(x=>({...x}));
  const item={id:editando?.id||crypto.randomUUID(),titulo:f.titulo.value.trim(),dia:Number(f.dia.value),tipo:f.tipo.value,desde:f.desde.value,hasta:f.hasta.value,nota:f.nota.value.trim(),recordatorio:f.recordatorio.value};
  if(editando)horarios=horarios.map(x=>x.id===editando.id?item:x);else horarios.push(item);
- dlg.close();render();await guardar();
+ render();if(await guardar(previous))dlg.close();
 });
-$("#eliminar-horario").addEventListener("click",async()=>{if(!editando||!confirm("¿Eliminar este horario?"))return;horarios=horarios.filter(x=>x.id!==editando.id);dlg.close();render();await guardar();});
+$("#eliminar-horario").addEventListener("click",async()=>{
+ if(!editando||!confirm("¿Eliminar este horario?"))return;
+ const previous=horarios.map(x=>({...x}));horarios=horarios.filter(x=>x.id!==editando.id);
+ if(await guardar(previous))dlg.close();
+});
 $("#nuevo-horario").addEventListener("click",()=>abrir(null,0));
 const avisados=new Set();
 function revisarRecordatorios(){
