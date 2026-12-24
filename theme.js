@@ -1,31 +1,23 @@
 (()=> {
- const KEY="myFranchupb-theme";
- const root=document.documentElement;
- const saved=localStorage.getItem(KEY);
- const preferred=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
- const accent=localStorage.getItem("myFranchupb-accent");
+ const KEY="myFranchupb-theme",root=document.documentElement,safeGet=k=>{try{return localStorage.getItem(k)}catch{return null}},safeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){console.warn(e)}};
+ const saved=safeGet(KEY),preferred=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,accent=safeGet("myFranchupb-accent");
  if(accent&&/^#[0-9a-f]{6}$/i.test(accent))root.style.setProperty("--azul",accent);
- function apply(mode){
-  const theme=mode==="dark"?"dark":"light";
-  root.dataset.theme=theme;
-  root.style.colorScheme=theme;
-  const btn=document.querySelector("#theme-toggle");
-  if(btn){btn.innerHTML=theme==="dark"?"☀️ <span>Modo claro</span>":"🌙 <span>Modo oscuro</span>";btn.setAttribute("aria-label",theme==="dark"?"Activar modo claro":"Activar modo oscuro");btn.setAttribute("aria-pressed",String(theme==="dark"));}
-  const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.content=theme==="dark"?"#151d2c":"#f4f6fb";
- }
+ function apply(mode){const t=mode==="dark"?"dark":"light";root.dataset.theme=t;root.style.colorScheme=t;const b=document.querySelector("#theme-toggle");if(b){b.innerHTML=t==="dark"?"☀️ <span>Modo claro</span>":"🌙 <span>Modo oscuro</span>";b.setAttribute("aria-label",t==="dark"?"Activar modo claro":"Activar modo oscuro");b.setAttribute("aria-pressed",String(t==="dark"));}const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#151d2c":"#f4f6fb";}
  apply(saved||(preferred?"dark":"light"));
- document.addEventListener("DOMContentLoaded",()=>{
-  let btn=document.querySelector("#theme-toggle");
-  if(!btn){
-   const side=document.querySelector(".sidebar-bottom")||document.querySelector(".app-sidebar");
-   if(side){btn=document.createElement("button");btn.id="theme-toggle";btn.type="button";btn.className="theme-toggle";btn.innerHTML="🌙 <span>Modo oscuro</span>";side.prepend(btn);}
-  }
-  apply(root.dataset.theme);
-  if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("PWA no disponible:",err));}
-  btn?.addEventListener("click",()=>{
-   const next=root.dataset.theme==="dark"?"light":"dark";
-   localStorage.setItem(KEY,next);apply(next);
-  });
- });
+ const MODULES=[["calendario","Calendario","calendario.html",["eventos"]],["horarios","Horarios","horarios.html",["horarios"]],["materias","Materias","materias.html",["materias","lista","items"]],["filmoteca","Películas y series","filmoteca.html",["library"]],["notas","Notas rápidas","notas.html",["items"]],["fechas","Fechas importantes","fechas.html",["items"]],["ahorro","Ahorro","ahorro.html",["marcados"]],["compras","Compras y deseos","extras.html",["items"]],["viajes","Viajes","extras.html",["items","places"]],["objetivos-ahorro","Objetivos de ahorro","extras.html",["items"]],["biblioteca","Biblioteca","extras.html",["items"]],["academico","Exámenes","extras.html",["examenes"]]];
+ const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").trim();
+ const titleOf=x=>x.titulo||x.nombre||x.materia||x.title||x.name||"Elemento guardado";
+ function searchable(x){if(x==null)return "";if(typeof x==="string"||typeof x==="number")return String(x);if(Array.isArray(x))return x.map(searchable).join(" ");if(typeof x==="object")return Object.entries(x).filter(([k])=>!["id","foto","poster_path","backdrop_path","image","imagen","url","enlace","compra","lat","lng","long","hechos","watchedEpisodes"].includes(k)).map(([,v])=>searchable(v)).join(" ");return "";}
+ function collections(key,data,fields){if(key==="materias")return Array.isArray(data)?data:(data?.materias||data?.lista||data?.items||[]);if(key==="ahorro")return (data?.marcados||[]).map(n=>({titulo:"Número "+n,detalle:"Reto de ahorro"}));const out=[];for(const f of fields)if(Array.isArray(data?.[f]))out.push(...data[f]);return out;}
+ function initSearch(){if(document.querySelector("#global-search"))return;const sidebar=document.querySelector(".app-sidebar");if(!sidebar)return;
+  const launch=document.createElement("button");launch.type="button";launch.id="global-search-open";launch.className="global-search-open";launch.innerHTML="<span>⌕</span><span>Buscar en todo</span><kbd>Ctrl K</kbd>";launch.setAttribute("aria-label","Buscar en todos tus datos");sidebar.insertBefore(launch,sidebar.querySelector(".sidebar-bottom"));
+  const dlg=document.createElement("dialog");dlg.id="global-search";dlg.className="global-search-dialog";dlg.setAttribute("aria-label","Buscador global");dlg.innerHTML='<div class="global-search-head"><div><span class="eyebrow">MY FRANCHUPB</span><h2>Buscar en todo</h2></div><button type="button" class="btn mini" data-search-close aria-label="Cerrar">Cerrar ✕</button></div><label class="global-search-input"><span>⌕</span><input id="global-search-query" type="search" placeholder="Buscá materias, eventos, notas, compras…" autocomplete="off"><kbd>ESC</kbd></label><p class="global-search-hint" id="global-search-hint">Escribí al menos 2 caracteres. Se buscan datos guardados en la nube.</p><div id="global-search-results" class="global-search-results" aria-live="polite"></div>';document.body.append(dlg);
+  const input=dlg.querySelector("input"),results=dlg.querySelector("#global-search-results"),hint=dlg.querySelector("#global-search-hint");let timer=0,seq=0;
+  function close(){dlg.close();input.value="";results.replaceChildren();hint.textContent="Escribí al menos 2 caracteres. Se buscan datos guardados en la nube.";}
+  function open(){if(!dlg.open)dlg.showModal();setTimeout(()=>input.focus(),30);}
+  launch.addEventListener("click",open);dlg.querySelector("[data-search-close]").addEventListener("click",close);dlg.addEventListener("click",e=>{if(e.target===dlg)close();});
+  input.addEventListener("input",()=>{clearTimeout(timer);const q=input.value.trim(),current=++seq;results.replaceChildren();if(q.length<2){hint.textContent="Escribí al menos 2 caracteres. Se buscan datos guardados en la nube.";return;}hint.textContent="Buscando…";timer=setTimeout(async()=>{try{const {leer}=await import("./nube.js");const docs=await Promise.all(MODULES.map(async m=>({meta:m,data:await leer(m[0])})));if(current!==seq)return;const needle=norm(q),found=[];for(const {meta,data} of docs)for(const item of collections(meta[0],data,meta[3]))if(norm(searchable(item)).includes(needle)){found.push({title:String(titleOf(item)),detail:String(item.detalle||item.contenido||item.notas||item.overview||item.categoria||""),module:meta[1],url:meta[2],score:norm(titleOf(item)).includes(needle)?0:1});}found.sort((a,b)=>a.score-b.score||a.title.localeCompare(b.title,"es"));const unique=found.filter((x,i)=>found.findIndex(y=>y.module===x.module&&y.title===x.title)===i).slice(0,35);hint.textContent=unique.length?unique.length+" resultado"+(unique.length===1?"":"s")+" encontrado"+(unique.length===1?"":"s"):"No encontramos coincidencias.";unique.forEach(x=>{const a=document.createElement("a");a.className="global-search-result";a.href=x.url;const main=document.createElement("span"),small=document.createElement("small"),tag=document.createElement("em");main.textContent=x.title;small.textContent=x.detail.slice(0,110);tag.textContent=x.module;a.append(main,small,tag);results.append(a);});}catch(e){console.error("Buscador global:",e);hint.textContent="No se pudo completar la búsqueda. Revisá la conexión."; }},220);});
+  dlg.addEventListener("close",()=>clearTimeout(timer));document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();open();}if(e.key==="Escape"&&dlg.open)close();});
+ }
+ document.addEventListener("DOMContentLoaded",()=>{let btn=document.querySelector("#theme-toggle");if(!btn){const side=document.querySelector(".sidebar-bottom")||document.querySelector(".app-sidebar");if(side){btn=document.createElement("button");btn.id="theme-toggle";btn.type="button";btn.className="theme-toggle";btn.innerHTML="🌙 <span>Modo oscuro</span>";side.prepend(btn);}}apply(root.dataset.theme);initSearch();if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("PWA no disponible:",e));btn?.addEventListener("click",()=>{const n=root.dataset.theme==="dark"?"light":"dark";safeSet(KEY,n);apply(n);});});
 })();
