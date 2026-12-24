@@ -11,7 +11,7 @@ const PROVINCES_GEOJSON_SOURCES=[
  "https://apis.datos.gob.ar/georef/api/provincias.geojson"
 ];
 const normGeo=s=>String(s||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("es").trim();
-function validWebUrl(value){try{const u=new URL(clean(value));return u.protocol==="https:"||u.protocol==="http:"?u.href:"";}catch{return "";}}
+function validWebUrl(value){const raw=clean(value);if(!raw)return "";try{const candidate=/^https?:\/\//i.test(raw)?raw:"https://"+raw;const u=new URL(candidate);return (u.protocol==="https:"||u.protocol==="http:")&&u.hostname.includes(".")?u.href:"";}catch{return "";}}
 function clean(v){return String(v??"").trim();}
 async function save(key,data){await escribir(key,data);}
 function empty(box,msg){if(!box.children.length){const p=document.createElement("p");p.className="extra-empty";p.textContent=msg;box.append(p);}}
@@ -163,8 +163,26 @@ $("#exam-form").addEventListener("submit",async e=>{e.preventDefault();const f=e
 $("#library-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget.elements,item={id:id(),titulo:clean(f.titulo.value),tipo:f.tipo.value,estado:f.estado.value,url:clean(f.url.value),detalle:clean(f.detalle.value),updatedAt:Date.now()};resources.push(item);try{await save("biblioteca",{items:resources});e.currentTarget.reset();renderResources();toast("Recurso agregado.");}catch(err){resources=resources.filter(x=>x.id!==item.id);toast("No se pudo guardar el recurso.",3500);}});
 $("#trip-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget.elements,item={id:id(),nombre:clean(f.nombre.value),tipo:f.tipo.value,fecha:f.fecha.value,ubicacion:clean(f.ubicacion.value),detalle:clean(f.detalle.value)};trips.push(item);try{await persistTravel();e.currentTarget.reset();renderTrips();toast("Viaje guardado.");}catch(err){trips=trips.filter(x=>x.id!==item.id);toast("No se pudo guardar.",3500);}});
 $("#goal-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget.elements,item={id:id(),nombre:clean(f.nombre.value),meta:Number(f.meta.value),ahorrado:Number(f.ahorrado.value)||0,fecha:f.fecha.value};if(item.meta<=0||item.ahorrado<0)return toast("Revisá los montos ingresados.");goals.push(item);try{await save("objetivos-ahorro",{items:goals});e.currentTarget.reset();renderGoals();toast("Objetivo creado.");}catch(err){goals=goals.filter(x=>x.id!==item.id);toast("No se pudo guardar el objetivo.");}});
-$("#buy-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget.elements,item={id:id(),nombre:clean(f.nombre.value),tipo:f.tipo.value,precio:Number(f.precio.value)||0,prioridad:f.prioridad.value,foto:validWebUrl(f.foto.value),compra:validWebUrl(f.compra.value),comprado:false};
- if(f.foto.value&&!item.foto)return toast("El link de la foto debe ser una dirección HTTP o HTTPS válida.");if(f.compra.value&&!item.compra)return toast("El link de compra debe ser una dirección HTTP o HTTPS válida.");buys.push(item);try{await save("compras",{items:buys});e.currentTarget.reset();renderBuys();toast("Artículo agregado.");}catch(err){buys=buys.filter(x=>x.id!==item.id);toast("No se pudo guardar el artículo.");}});
+$("#buy-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,f=form.elements,button=form.querySelector('button[type="submit"]');
+ const nombre=clean(f.nombre.value),fotoRaw=clean(f.foto.value),compraRaw=clean(f.compra.value);
+ const foto=validWebUrl(fotoRaw),compra=validWebUrl(compraRaw);
+ if(fotoRaw&&!foto)return toast("El enlace de la foto no parece válido. Pegá una dirección web o agregá https://.",4000);
+ if(compraRaw&&!compra)return toast("El enlace de compra no parece válido. Pegá una dirección web o agregá https://.",4000);
+ const item={id:id(),nombre,tipo:f.tipo.value,precio:Number(f.precio.value)||0,prioridad:f.prioridad.value,foto,compra,comprado:false,createdAt:Date.now()};
+ const previous=[...buys];buys.push(item);
+ if(button){button.disabled=true;button.textContent="Guardando…";}
+ try{
+  await save("compras",{items:buys});
+  form.reset();renderBuys();toast("Artículo guardado correctamente.");
+ }catch(err){
+  buys=previous;
+  console.error("Error guardando artículo en Firestore:",err);
+  const detail=[err?.code,err?.message].filter(Boolean).join(" · ");
+  toast("No se pudo guardar el artículo"+(detail?": "+detail:"."),6500);
+ }finally{if(button){button.disabled=false;button.textContent="＋ Agregar artículo";}}
+});
 function notifyDue(){
  if(!("Notification" in window)||Notification.permission!=="granted")return;
  const today=new Date(),iso=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
