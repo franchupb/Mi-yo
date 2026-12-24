@@ -2,7 +2,7 @@ import { iniciar, leer, escribir, toast } from "./nube.js";
 const $=s=>document.querySelector(s),id=()=>globalThis.crypto?.randomUUID?.()||"x-"+Date.now()+"-"+Math.random().toString(36).slice(2);
 const safeDate=s=>s?new Date(s+"T12:00:00"):null,fmt=s=>s?new Intl.DateTimeFormat("es-AR",{day:"2-digit",month:"short",year:"numeric"}).format(safeDate(s)):"Sin fecha";
 const peso=n=>new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:0}).format(Number(n)||0);
-let exams=[],resources=[],trips=[],goals=[],buys=[],materias=[],calendar=[],saving={},visitedCountries=[],visitedProvinces=[],places=[];
+let exams=[],resources=[],trips=[],goals=[],buys=[],materias=[],calendar=[],saving={},visitedCountries=[],visitedProvinces=[],places=[],editingBuyId=null;
 let travelMap=null,travelGeoLayer=null,travelMarkers=null,travelMode="world",argentinaMap=null,provinceGeoLayer=null;
 const WORLD_GEOJSON="https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries-110m.geojson";
 const PROVINCES_GEOJSON_SOURCES=[
@@ -149,6 +149,9 @@ function renderBuys(){
   const photo=validWebUrl(x.foto);
   if(photo){const img=document.createElement("img");img.src=photo;img.alt="Foto de "+x.nombre;img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();extra.append(img);}
   const details=document.createElement("div");details.className="buy-links";
+  const edit=document.createElement("button");edit.type="button";edit.className="btn mini";edit.textContent="Editar";
+  edit.addEventListener("click",()=>{editingBuyId=x.id;const form=$("#buy-form"),f=form.elements;f.nombre.value=x.nombre||"";f.tipo.value=x.tipo||"Necesito";f.precio.value=x.precio||"";f.prioridad.value=x.prioridad||"Normal";f.foto.value=x.foto||"";f.compra.value=x.compra||"";form.querySelector('button[type="submit"]').textContent="Guardar cambios";form.scrollIntoView({behavior:"smooth",block:"center"});f.nombre.focus();});
+  details.append(edit);
   const product=validWebUrl(x.compra);
   if(product){const link=document.createElement("a");link.href=product;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Ver dónde comprar ↗";details.append(link);}
   const toggle=document.createElement("button");toggle.type="button";toggle.className="btn mini";toggle.textContent=x.comprado?"Marcar pendiente":"Marcar comprado";
@@ -168,20 +171,22 @@ $("#buy-form").addEventListener("submit",async e=>{
  const form=e.currentTarget,f=form.elements,button=form.querySelector('button[type="submit"]');
  const nombre=clean(f.nombre.value),fotoRaw=clean(f.foto.value),compraRaw=clean(f.compra.value);
  const foto=validWebUrl(fotoRaw),compra=validWebUrl(compraRaw);
+ if(!nombre)return toast("Escribí el nombre del artículo.");
  if(fotoRaw&&!foto)return toast("El enlace de la foto no parece válido. Pegá una dirección web o agregá https://.",4000);
  if(compraRaw&&!compra)return toast("El enlace de compra no parece válido. Pegá una dirección web o agregá https://.",4000);
- const item={id:id(),nombre,tipo:f.tipo.value,precio:Number(f.precio.value)||0,prioridad:f.prioridad.value,foto,compra,comprado:false,createdAt:Date.now()};
- const previous=[...buys];buys.push(item);
+ const previous=[...buys],old=editingBuyId?buys.find(x=>x.id===editingBuyId):null;
+ const item={id:old?.id||id(),nombre,tipo:f.tipo.value,precio:Number(f.precio.value)||0,prioridad:f.prioridad.value,foto,compra,comprado:old?.comprado||false,createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};
+ buys=old?buys.map(x=>x.id===old.id?item:x):[...buys,item];
  if(button){button.disabled=true;button.textContent="Guardando…";}
  try{
   await save("compras",{items:buys});
-  form.reset();renderBuys();toast("Artículo guardado correctamente.");
+  editingBuyId=null;form.reset();renderBuys();if(button)button.textContent="＋ Agregar artículo";
+  toast(old?"Artículo actualizado correctamente.":"Artículo guardado correctamente.");
  }catch(err){
-  buys=previous;
-  console.error("Error guardando artículo en Firestore:",err);
+  buys=previous;console.error("Error guardando artículo en Firestore:",err);
   const detail=[err?.code,err?.message].filter(Boolean).join(" · ");
   toast("No se pudo guardar el artículo"+(detail?": "+detail:"."),6500);
- }finally{if(button){button.disabled=false;button.textContent="＋ Agregar artículo";}}
+ }finally{if(button){button.disabled=false;if(!editingBuyId)button.textContent="＋ Agregar artículo";}}
 });
 function notifyDue(){
  if(!("Notification" in window)||Notification.permission!=="granted")return;
