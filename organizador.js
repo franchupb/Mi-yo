@@ -49,7 +49,7 @@ function render(){
   const actions=el("div","organizer-actions");
   if(tipo==="compras"||tipo==="pendientes"){const done=el("button","btn mini",tipo==="compras"?(item.comprado?"↶ Desmarcar":"✓ Comprado"):(item.completado?"↶ Reabrir":"✓ Marcar hecho"));done.addEventListener("click",()=>toggle(item));actions.append(done);}
   if(tipo==="vencimientos"){const pagados=item.pagados||[],pagado=pagados.includes(mesActivo);const paid=el("button","btn mini",pagado?"↶ Marcar pendiente":"✓ Pagado en este mes");paid.addEventListener("click",()=>{item.pagados=pagado?pagados.filter(x=>x!==mesActivo):[...pagados,mesActivo];save();});actions.append(paid);}
-  const del=el("button","btn mini peligro","Eliminar");del.type="button";del.addEventListener("click",async()=>{if(!confirm("¿Eliminar este registro?"))return;items=items.filter(x=>x.id!==item.id);await save();});actions.append(del);card.append(actions);list.append(card);
+  const del=el("button","btn mini peligro","Eliminar");del.type="button";del.addEventListener("click",async()=>{if(!confirm("¿Eliminar este registro?"))return;const anterior=[...items];items=items.filter(x=>x.id!==item.id);try{await save();}catch(e){items=anterior;render();toast("No se pudo eliminar. Se restauró el registro.",4000);}});actions.append(del);card.append(actions);list.append(card);
  });
 }
 function open(item=null){
@@ -59,7 +59,6 @@ function open(item=null){
  dlg.showModal();
 }
 async function save(){
- try{
   await escribir(key,{items});
   if(tipo==="fechas"){
    const datos=await leer("calendario"),eventos=Array.isArray(datos?.eventos)?datos.eventos:[];
@@ -75,16 +74,18 @@ async function save(){
    const nuevos=convertidos.map(x=>{const old=conservados.find(e=>e.sourceFechaId===x.sourceFechaId);return old?{...old,...x,id:old.id,hechos:old.hechos||{}}:x;});
    await escribir("calendario",{eventos:[...conservados.filter(x=>!x.sourceFechaId),...nuevos]});
   }
-  toast("Cambios guardados");render();
- }
- catch(e){console.error(e);toast("No se pudo guardar. Revisá tu conexión.",3500);}
+ toast("Cambios guardados");render();
 }
-async function toggle(item){if(tipo==="compras")item.comprado=!item.comprado;else item.completado=!item.completado;await save();}
+async function toggle(item){const campo=tipo==="compras"?"comprado":"completado",previo=item[campo];item[campo]=!previo;try{await save();}catch(e){item[campo]=previo;render();toast("No se pudo guardar el cambio. Se restauró el estado anterior.",4000);}}
 form.addEventListener("submit",async e=>{
  e.preventDefault();const data={id:editando?.id||crypto.randomUUID(),updated:Date.now()};
  fields.forEach(([name])=>data[name]=form.elements[name].value.trim());
+ const anterior=[...items];
  if(editando)items=items.map(x=>x.id===editando.id?{...x,...data}:x);else items.push(data);
- dlg.close();await save();
+ const submit=form.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent="Guardando…";}
+ try{await save();dlg.close();}
+ catch(err){items=anterior;render();console.error(err);toast("No se pudo guardar. Tus datos anteriores siguen intactos.",4500);}
+ finally{if(submit){submit.disabled=false;submit.textContent="Guardar";}}
 });
 if(tipo==="vencimientos")$("#month-filter").addEventListener("change",e=>{mesActivo=e.target.value||new Date().toISOString().slice(0,7);render();});
 $("#add-item").addEventListener("click",()=>open());
