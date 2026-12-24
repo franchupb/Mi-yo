@@ -157,7 +157,7 @@ function renderBuys(){
   const toggle=document.createElement("button");toggle.type="button";toggle.className="btn mini";toggle.textContent=x.comprado?"Marcar pendiente":"Marcar comprado";
   toggle.addEventListener("click",async()=>{const previous=x.comprado;x.comprado=!previous;try{await save("compras",{items:buys});renderBuys();}catch(err){x.comprado=previous;toast("No se pudo actualizar el artículo.");}});
   details.append(toggle);extra.append(details);
-  row(box,x.nombre,x.tipo+" · "+x.prioridad+(x.precio?" · "+peso(x.precio):"")+(x.comprado?" · Comprado":""),async()=>{if(!confirm("¿Eliminar este artículo?"))return;const previous=buys;buys=buys.filter(y=>y.id!==x.id);try{await save("compras",{items:buys});renderBuys();}catch(err){buys=previous;toast("No se pudo eliminar el artículo.");}},extra);
+  row(box,x.nombre,x.tipo+" · "+x.prioridad+(x.precio?" · "+peso(x.precio):"")+(x.comprado?" · Comprado":""),async()=>{if(!confirm("¿Eliminar este artículo?"))return;const previous=buys;buys=buys.filter(y=>y.id!==x.id);try{await save("compras",{items:buys});if(editingBuyId===x.id){editingBuyId=null;$("#buy-form").reset();$("#buy-form").querySelector('button[type="submit"]').textContent="＋ Agregar artículo";}renderBuys();}catch(err){buys=previous;toast("No se pudo eliminar el artículo.");}},extra);
  });
  empty(box,"No hay artículos en tu lista.");
 }
@@ -186,7 +186,7 @@ $("#buy-form").addEventListener("submit",async e=>{
   buys=previous;console.error("Error guardando artículo en Firestore:",err);
   const detail=[err?.code,err?.message].filter(Boolean).join(" · ");
   toast("No se pudo guardar el artículo"+(detail?": "+detail:"."),6500);
- }finally{if(button){button.disabled=false;if(!editingBuyId)button.textContent="＋ Agregar artículo";}}
+ }finally{if(button){button.disabled=false;button.textContent=editingBuyId?"Guardar cambios":"＋ Agregar artículo";}}
 });
 function notifyDue(){
  if(!("Notification" in window)||Notification.permission!=="granted")return;
