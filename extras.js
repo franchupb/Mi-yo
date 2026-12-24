@@ -121,10 +121,16 @@ function renderGoals(){const box=$("#goal-list");box.replaceChildren();goals.for
 function renderBuys(){
  const box=$("#buy-list");box.replaceChildren();
  buys.forEach(x=>{
-  const extra=document.createElement("button");extra.type="button";extra.className="btn mini";
-  extra.textContent=x.comprado?"Marcar pendiente":"Marcar comprado";
-  extra.addEventListener("click",async()=>{const previous=x.comprado;x.comprado=!previous;try{await save("compras",{items:buys});renderBuys();}catch(err){x.comprado=previous;toast("No se pudo actualizar el artículo.");}});
-  const extra=document.createElement("div");extra.className="buy-preview";const photo=validWebUrl(x.foto);if(photo){const img=document.createElement("img");img.src=photo;img.alt="Foto de "+x.nombre;img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();extra.append(img);}const details=document.createElement("div");details.className="buy-links";const product=validWebUrl(x.compra);if(product){const link=document.createElement("a");link.href=product;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Ver dónde comprar ↗";details.append(link);}extra.append(details);row(box,x.nombre,x.tipo+" · "+x.prioridad+(x.precio?" · "+peso(x.precio):"")+(x.comprado?" · Comprado":""),async()=>{if(!confirm("¿Eliminar este artículo?"))return;const previous=buys;buys=buys.filter(y=>y.id!==x.id);try{await save("compras",{items:buys});renderBuys();}catch(err){buys=previous;toast("No se pudo eliminar el artículo.");}},extra);
+  const extra=document.createElement("div");extra.className="buy-preview";
+  const photo=validWebUrl(x.foto);
+  if(photo){const img=document.createElement("img");img.src=photo;img.alt="Foto de "+x.nombre;img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();extra.append(img);}
+  const details=document.createElement("div");details.className="buy-links";
+  const product=validWebUrl(x.compra);
+  if(product){const link=document.createElement("a");link.href=product;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Ver dónde comprar ↗";details.append(link);}
+  const toggle=document.createElement("button");toggle.type="button";toggle.className="btn mini";toggle.textContent=x.comprado?"Marcar pendiente":"Marcar comprado";
+  toggle.addEventListener("click",async()=>{const previous=x.comprado;x.comprado=!previous;try{await save("compras",{items:buys});renderBuys();}catch(err){x.comprado=previous;toast("No se pudo actualizar el artículo.");}});
+  details.append(toggle);extra.append(details);
+  row(box,x.nombre,x.tipo+" · "+x.prioridad+(x.precio?" · "+peso(x.precio):"")+(x.comprado?" · Comprado":""),async()=>{if(!confirm("¿Eliminar este artículo?"))return;const previous=buys;buys=buys.filter(y=>y.id!==x.id);try{await save("compras",{items:buys});renderBuys();}catch(err){buys=previous;toast("No se pudo eliminar el artículo.");}},extra);
  });
  empty(box,"No hay artículos en tu lista.");
 }
