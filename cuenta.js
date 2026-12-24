@@ -1,6 +1,6 @@
 import { iniciar, leer, toast } from "./nube.js";
 const $=s=>document.querySelector(s);
-const claves=["calendario","ahorro","horarios","materias","filmoteca","notas","fechas"];
+const claves=["calendario","ahorro","horarios","materias","filmoteca","notas","fechas","compras","viajes","objetivos-ahorro","biblioteca","academico"];
 $("#settings-theme").addEventListener("click",()=>document.querySelector("#theme-toggle")?.click());
 function estadoAvisos(){
  const p=("Notification" in window)?Notification.permission:"unsupported";
@@ -23,5 +23,8 @@ $("#download-backup").addEventListener("click",async()=>{
  }catch(e){console.error(e);status.textContent="No se pudo crear el respaldo. Revisá tu conexión.";toast("Error al descargar el respaldo.",3500);}
  finally{button.disabled=false;}
 });
-iniciar(async()=>{$("#cloud-status").textContent="Conectado a Firestore";});
+iniciar(async()=>{$("#cloud-status").textContent=navigator.onLine?"Conectado a Firestore":"Sin conexión";$("#cloud-status").dataset.state=navigator.onLine?"online":"offline";});
+window.addEventListener("myfranchupb:sync",e=>{const el=$("#cloud-status");if(!el)return;const s=e.detail.estado;el.dataset.state=s;el.textContent=s==="online"?"Conectado a Firestore":s==="offline"?"Sin conexión":s==="saving"?"Guardando cambios…":s==="error"?"Error de sincronización":"Sincronizado";});
+window.addEventListener("online",()=>{$("#cloud-status").textContent="Conexión disponible";$("#cloud-status").dataset.state="online";});
+window.addEventListener("offline",()=>{$("#cloud-status").textContent="Sin conexión";$("#cloud-status").dataset.state="offline";});
 estadoAvisos();
