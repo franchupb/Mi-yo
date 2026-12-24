@@ -5,7 +5,11 @@ const peso=n=>new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",max
 let exams=[],resources=[],trips=[],goals=[],buys=[],materias=[],calendar=[],saving={},visitedCountries=[],visitedProvinces=[],places=[];
 let travelMap=null,travelGeoLayer=null,travelMarkers=null,travelMode="world",argentinaMap=null,provinceGeoLayer=null;
 const WORLD_GEOJSON="https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries-110m.geojson";
-const PROVINCES_GEOJSON="https://apis.datos.gob.ar/georef/api/v2.0/provincias.geojson";
+const PROVINCES_GEOJSON_SOURCES=[
+ "https://api.argentinadatos.com/v1/geo/provincias",
+ "https://apis.datos.gob.ar/georef/api/v2.0/provincias.geojson",
+ "https://apis.datos.gob.ar/georef/api/provincias.geojson"
+];
 const normGeo=s=>String(s||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("es").trim();
 function validWebUrl(value){try{const u=new URL(clean(value));return u.protocol==="https:"||u.protocol==="http:"?u.href:"";}catch{return "";}}
 function clean(v){return String(v??"").trim();}
@@ -25,7 +29,7 @@ function updateTravelCounters(){
  $("#visited-province-list").textContent=visitedProvinces.length?[...visitedProvinces].sort((a,b)=>a.localeCompare(b,"es")).join(" · "):"Todavía no marcaste provincias.";
 }
 async function persistTravel(){await escribir("viajes",{items:trips,visitedCountries,visitedProvinces,places});updateTravelCounters();}
-function provinceName(feature){const p=feature?.properties||{};const raw=p.nombre||p.name||p.NOMBRE||p.nam||p.NAM||p.name_1||p.provincia||p.nombre_provincia||p.NAM_1||"";return String(raw||"").replace(/^Provincia de /i,"").replace(/^Ciudad Autónoma de Buenos Aires$/i,"Ciudad Autónoma de Buenos Aires");}
+function provinceName(feature){const p=feature?.properties||{};const raw=p.nombre||p.name||p.NOMBRE||p.nam||p.NAM||p.name_1||p.provincia||p.nombre_provincia||p.provinciaNombre||p.provincia_nombre||p.NAM_1||"";return String(raw||"").replace(/^Provincia de /i,"").replace(/^Ciudad Autónoma de Buenos Aires$/i,"Ciudad Autónoma de Buenos Aires");}
 function countryName(feature){const p=feature?.properties||{};return String(p.name||p.NAME||p.ADMIN||p.admin||p.name_en||p.NAME_EN||"");}
 function mapStyle(visited){return {color:visited?"#ffffff":"#8996aa",weight:visited?1.3:.65,opacity:.95,fillColor:visited?"#6e83d8":"#b9c5d5",fillOpacity:visited?.78:.28};}
 function setMapMode(mode){
@@ -75,10 +79,18 @@ async function initProvinceMap(){
  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(argentinaMap);
  help.textContent="Cargando límites oficiales de las 23 provincias y CABA…";
  try{
-  const response=await fetch(PROVINCES_GEOJSON,{cache:"force-cache"});
-  if(!response.ok)throw new Error("HTTP "+response.status);
-  const data=await response.json();
-  if(data.type!=="FeatureCollection"||!Array.isArray(data.features)||!data.features.length)throw new Error("La fuente no devolvió una colección de polígonos.");
+  let data=null,lastError=null,sourceUsed="";
+  for(const source of PROVINCES_GEOJSON_SOURCES){
+   try{
+    const response=await fetch(source,{cache:"no-cache"});
+    if(!response.ok)throw new Error("HTTP "+response.status+" en "+source);
+    const candidate=await response.json();
+    if(candidate?.type!=="FeatureCollection"||!Array.isArray(candidate.features)||candidate.features.length<20)throw new Error("GeoJSON incompleto o con formato inesperado en "+source);
+    data=candidate;sourceUsed=source;break;
+   }catch(sourceError){lastError=sourceError;console.warn("Fuente provincial no disponible:",sourceError);}
+  }
+  if(!data)throw lastError||new Error("No se encontró una fuente de polígonos provinciales.");
+  console.info("Mapa provincial cargado desde:",sourceUsed);
   provinceGeoLayer=L.geoJSON(data,{
    style:f=>mapStyle(visitedProvinces.some(x=>normGeo(x)===normGeo(provinceName(f)))),
    onEachFeature:(feature,layer)=>{
@@ -96,7 +108,7 @@ async function initProvinceMap(){
   help.textContent="Tocá una provincia para marcarla o desmarcarla. Incluye CABA.";
  }catch(error){
   console.error("Error cargando provincias argentinas:",error);
-  help.textContent="No se pudo cargar el mapa provincial. Revisá la conexión y recargá la página.";
+  help.textContent="No se pudo descargar el mapa provincial desde las fuentes disponibles. Revisá la conexión y recargá la página.";
  }
  setTimeout(()=>argentinaMap.invalidateSize(),200);
 }
