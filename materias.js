@@ -43,6 +43,7 @@ function normalizarMateria(origen, indice = 0) {
     estado: estados[m.estado] ? m.estado : "sin-cursar",
     animo: animos[m.animo] ? m.animo : "ninguno",
     notas: texto(m.notas ?? m.observaciones),
+    notaFinal: m.notaFinal !== null && m.notaFinal !== undefined && m.notaFinal !== "" && Number.isFinite(Number(m.notaFinal)) ? Number(m.notaFinal) : null,
     creada: Number(m.creada ?? m.createdAt) || 0,
     promocionadaAt: Number(m.promocionadaAt) || null,
   };
@@ -87,7 +88,7 @@ function obtenerFiltradas() {
   const estado = $("#filtro-estado").value;
   const animo = $("#filtro-animo").value;
   const lista = materias.filter(m => {
-    const coincideTexto = [m.nombre, m.carrera, m.notas, m.anio ? m.anio + "º año" : ""]
+    const coincideTexto = [m.nombre, m.carrera, m.notas, m.notaFinal !== null ? "nota final " + m.notaFinal : "", m.anio ? m.anio + "º año" : ""]
       .some(v => normalizar(v).includes(q));
     return coincideTexto && (!carrera || m.carrera === carrera) &&
       (!anio || String(m.anio || "") === anio) &&
@@ -144,7 +145,10 @@ function render() {
     const mood = document.createElement("small");
     mood.className = "subject-mood";
     mood.textContent = animos[m.animo];
-    card.append(edit, badge, title, meta, note, mood);
+    const finalGrade = document.createElement("div");
+    finalGrade.className = "subject-final-grade";
+    finalGrade.textContent = m.notaFinal !== null ? "Nota final: " + String(m.notaFinal).replace(".", ",") + " / 10" : "Nota final pendiente";
+    card.append(edit, badge, title, meta, finalGrade, note, mood);
     grid.append(card);
   });
 }
@@ -160,6 +164,7 @@ function abrir(materia = null) {
   campo("anio").value = materia?.anio ? String(materia.anio) : "";
   campo("estado").value = materia?.estado || "sin-cursar";
   campo("notas").value = materia?.notas || "";
+  campo("notaFinal").value = materia?.notaFinal !== null && materia?.notaFinal !== undefined ? String(materia.notaFinal) : "";
   form.querySelectorAll('input[name="animo"]').forEach(radio => {
     radio.checked = radio.value === (materia?.animo || "ninguno");
   });
@@ -201,6 +206,9 @@ form.addEventListener("submit", async (event) => {
   const anioRaw = campo("anio").value;
   const anio = anioRaw ? Number(anioRaw) : null;
   if (!nombre) return toast("Escribí el nombre de la materia.");
+  const notaFinalRaw = campo("notaFinal").value.trim();
+  const notaFinal = notaFinalRaw === "" ? null : Number(notaFinalRaw);
+  if (notaFinal !== null && (!Number.isFinite(notaFinal) || notaFinal < 1 || notaFinal > 10)) return toast("La nota final debe estar entre 1 y 10.");
   if (!carrera) return toast("Indicá a qué carrera pertenece.");
   if (anioRaw && (!Number.isInteger(anio) || anio < 1 || anio > 6)) return toast("Elegí un año válido.");
 
@@ -208,7 +216,7 @@ form.addEventListener("submit", async (event) => {
   const animo = form.querySelector('input[name="animo"]:checked')?.value || "ninguno";
   const item = normalizarMateria({
     id: editandoId || nuevoId(), nombre, carrera, anio,
-    estado: campo("estado").value, animo, notas: campo("notas").value,
+    estado: campo("estado").value, animo, notas: campo("notas").value, notaFinal,
     creada: existente?.creada || Date.now(),
     promocionadaAt: campo("estado").value === "promocionada" ? (existente?.estado === "promocionada" ? (existente.promocionadaAt || Date.now()) : Date.now()) : null,
   });
