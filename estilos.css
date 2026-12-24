@@ -1176,3 +1176,7 @@ html[data-theme="dark"] body .home-card .home-subject small{
 :root[data-theme="dark"] .film-library-group{border-color:#354963}
 :root[data-theme="dark"] .film-group-kicker{color:#b9caff}
 @media(max-width:520px){.film-library-group-heading{align-items:flex-start}.film-library-group-heading .soft-badge{white-space:nowrap}}
+
+/* Materias · calificación final */
+.subject-final-grade{display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:100%;padding:7px 10px;border-radius:10px;background:#eaf0ff;color:#344d91;font-size:.82rem;font-weight:800;font-variant-numeric:tabular-nums}
+:root[data-theme="dark"] .subject-final-grade{background:#293b5b;color:#c4d2ff;border:1px solid #435a80}
