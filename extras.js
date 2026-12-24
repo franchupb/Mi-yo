@@ -25,7 +25,7 @@ function updateTravelCounters(){
  $("#visited-province-list").textContent=visitedProvinces.length?[...visitedProvinces].sort((a,b)=>a.localeCompare(b,"es")).join(" · "):"Todavía no marcaste provincias.";
 }
 async function persistTravel(){await escribir("viajes",{items:trips,visitedCountries,visitedProvinces,places});updateTravelCounters();}
-function provinceName(feature){const p=feature?.properties||{};const raw=p.nombre||p.name||p.NOMBRE||p.NAM||p.name_1||p.provincia||p.nombre_provincia||p.NAM_1||"";return String(raw||"").replace(/^Provincia de /i,"").replace(/^Ciudad Autónoma de Buenos Aires$/i,"Ciudad Autónoma de Buenos Aires");}
+function provinceName(feature){const p=feature?.properties||{};const raw=p.nombre||p.name||p.NOMBRE||p.nam||p.NAM||p.name_1||p.provincia||p.nombre_provincia||p.NAM_1||"";return String(raw||"").replace(/^Provincia de /i,"").replace(/^Ciudad Autónoma de Buenos Aires$/i,"Ciudad Autónoma de Buenos Aires");}
 function countryName(feature){const p=feature?.properties||{};return String(p.name||p.NAME||p.ADMIN||p.admin||p.name_en||p.NAME_EN||"");}
 function mapStyle(visited){return {color:visited?"#ffffff":"#8996aa",weight:visited?1.3:.65,opacity:.95,fillColor:visited?"#6e83d8":"#b9c5d5",fillOpacity:visited?.78:.28};}
 function setMapMode(mode){
@@ -43,6 +43,7 @@ async function initTravelMap(){
  if(!window.L||!$("#travel-map")){$("#map-help").textContent="No se pudo cargar el motor del mapa. Revisá la conexión y volvé a intentarlo.";return;}
  if(travelMap)return;
  travelMap=L.map("travel-map",{scrollWheelZoom:false,preferCanvas:true}).setView([-25,-20],2);
+ travelMap.on("click",event=>{if(travelMode!=="places")return;$("#place-form").elements.lat.value=event.latlng.lat.toFixed(6);$("#place-form").elements.lng.value=event.latlng.lng.toFixed(6);toast("Coordenadas cargadas en el formulario.");});
  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(travelMap);
  travelMarkers=L.layerGroup().addTo(travelMap);
  await loadWorldMap();
