@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),id=()=>globalThis.crypto?.randomUUID?.()||"
 const safeDate=s=>s?new Date(s+"T12:00:00"):null,fmt=s=>s?new Intl.DateTimeFormat("es-AR",{day:"2-digit",month:"short",year:"numeric"}).format(safeDate(s)):"Sin fecha";
 const peso=n=>new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:0}).format(Number(n)||0);
 let exams=[],resources=[],trips=[],goals=[],buys=[],materias=[],calendar=[],saving={},visitedCountries=[],visitedProvinces=[],places=[];
-let travelMap=null,travelGeoLayer=null,travelMarkers=null,travelMode="world";
+let travelMap=null,travelGeoLayer=null,travelMarkers=null,travelMode="world",argentinaMap=null,provinceGeoLayer=null;
 const WORLD_GEOJSON="https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries-110m.geojson";
 const PROVINCES_GEOJSON="https://apis.datos.gob.ar/georef/api/v2.0/provincias.geojson";
 const normGeo=s=>String(s||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("es").trim();
@@ -30,12 +30,11 @@ function countryName(feature){const p=feature?.properties||{};return String(p.na
 function mapStyle(visited){return {color:visited?"#ffffff":"#8996aa",weight:visited?1.3:.65,opacity:.95,fillColor:visited?"#6e83d8":"#b9c5d5",fillOpacity:visited?.78:.28};}
 function setMapMode(mode){
  travelMode=mode;
- ["world","argentina","places"].forEach(k=>$("#map-"+k).classList.toggle("active",k===mode));
+ ["world","places"].forEach(k=>$("#map-"+k).classList.toggle("active",k===mode));
  if(!travelMap)return;
  if(travelGeoLayer){travelMap.removeLayer(travelGeoLayer);travelGeoLayer=null;}
  if(travelMarkers){travelMap.removeLayer(travelMarkers);travelMarkers=null;}
  if(mode==="world")loadWorldMap();
- if(mode==="argentina")loadProvinceMap();
  if(mode==="places")showSavedPlaces();
  setTimeout(()=>travelMap.invalidateSize(),120);
 }
@@ -58,7 +57,6 @@ async function loadWorldMap(){
    const name=countryName(feature);if(!name)return;
    layer.bindTooltip(name,{sticky:true});
    layer.on("click",async()=>{
-    if(/^(argentina|argentine republic)$/i.test(name.trim())){setMapMode("argentina");return;}
     const key=visitedCountries.find(x=>normGeo(x)===normGeo(name));
     const old=[...visitedCountries];
     visitedCountries=key?visitedCountries.filter(x=>x!==key):[...visitedCountries,name];
@@ -69,24 +67,38 @@ async function loadWorldMap(){
   travelMap.fitBounds(travelGeoLayer.getBounds(),{padding:[8,8]});
  }catch(error){console.error(error);$("#map-help").textContent="No se pudo cargar el mapa mundial. Podés volver a intentar cambiando de pestaña.";}
 }
-async function loadProvinceMap(){
- $("#map-help").textContent="Tocá cada provincia para pintarla como visitada o quitarla de tu lista. CABA también se puede marcar.";
+async function initProvinceMap(){
+ const help=$("#province-map-help");
+ if(!window.L||!$("#argentina-map")){help.textContent="No se pudo cargar el motor del mapa provincial.";return;}
+ if(argentinaMap)return;
+ argentinaMap=L.map("argentina-map",{scrollWheelZoom:false,preferCanvas:true}).setView([-38.5,-63.5],4);
+ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(argentinaMap);
+ help.textContent="Cargando límites oficiales de las 23 provincias y CABA…";
  try{
-  const response=await fetch(PROVINCES_GEOJSON);if(!response.ok)throw new Error("No se pudo descargar el mapa provincial.");
-  const raw=await response.json();const data=raw.type==="FeatureCollection"?raw:(raw.geojson||raw.geometria||null);
-  if(!data?.features?.length)throw new Error("La fuente no devolvió polígonos provinciales.");
-  travelGeoLayer=L.geoJSON(data,{style:f=>mapStyle(visitedProvinces.some(x=>normGeo(x)===normGeo(provinceName(f)))),onEachFeature:(feature,layer)=>{
-   const name=provinceName(feature);if(!name)return;
-   layer.bindTooltip(name,{sticky:true});
-   layer.on("click",async()=>{
-    const key=visitedProvinces.find(x=>normGeo(x)===normGeo(name)),old=[...visitedProvinces];
-    visitedProvinces=key?visitedProvinces.filter(x=>x!==key):[...visitedProvinces,name];
-    try{await persistTravel();layer.setStyle(mapStyle(!key));toast(key?"Provincia quitada: "+name:"Provincia agregada: "+name);}
-    catch(err){visitedProvinces=old;layer.setStyle(mapStyle(!!key));toast("No se pudo guardar la provincia.");}
-   });
-  }}).addTo(travelMap);
-  travelMap.fitBounds(travelGeoLayer.getBounds(),{padding:[18,18]});
- }catch(error){console.error(error);$("#map-help").textContent="No se pudo cargar el mapa de provincias. Probá nuevamente más tarde.";}
+  const response=await fetch(PROVINCES_GEOJSON,{cache:"force-cache"});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const data=await response.json();
+  if(data.type!=="FeatureCollection"||!Array.isArray(data.features)||!data.features.length)throw new Error("La fuente no devolvió una colección de polígonos.");
+  provinceGeoLayer=L.geoJSON(data,{
+   style:f=>mapStyle(visitedProvinces.some(x=>normGeo(x)===normGeo(provinceName(f)))),
+   onEachFeature:(feature,layer)=>{
+    const name=provinceName(feature);if(!name)return;
+    layer.bindTooltip(name,{sticky:true});
+    layer.on("click",async()=>{
+     const key=visitedProvinces.find(x=>normGeo(x)===normGeo(name)),old=[...visitedProvinces];
+     visitedProvinces=key?visitedProvinces.filter(x=>x!==key):[...visitedProvinces,name];
+     try{await persistTravel();layer.setStyle(mapStyle(!key));help.textContent=key?"Provincia desmarcada: "+name:"Provincia marcada como visitada: "+name;}
+     catch(err){visitedProvinces=old;layer.setStyle(mapStyle(!!key));toast("No se pudo guardar la provincia.");}
+    });
+   }
+  }).addTo(argentinaMap);
+  argentinaMap.fitBounds(provinceGeoLayer.getBounds(),{padding:[14,14]});
+  help.textContent="Tocá una provincia para marcarla o desmarcarla. Incluye CABA.";
+ }catch(error){
+  console.error("Error cargando provincias argentinas:",error);
+  help.textContent="No se pudo cargar el mapa provincial. Revisá la conexión y recargá la página.";
+ }
+ setTimeout(()=>argentinaMap.invalidateSize(),200);
 }
 function showSavedPlaces(){
  $("#map-help").textContent="Tus favoritos aparecen con estrella y los lugares deseados con un corazón. Seleccioná un marcador para ver por qué lo guardaste.";
@@ -110,7 +122,6 @@ function renderPlaces(){
  updateTravelCounters();
 }
 $("#map-world").addEventListener("click",()=>setMapMode("world"));
-$("#map-argentina").addEventListener("click",()=>setMapMode("argentina"));
 $("#map-places").addEventListener("click",()=>setMapMode("places"));
 $("#place-form").addEventListener("submit",async e=>{
  e.preventDefault();const f=e.currentTarget.elements,lat=Number(f.lat.value),lng=Number(f.lng.value);
@@ -152,4 +163,4 @@ $("#enable-notifications").addEventListener("click",async()=>{if(!("Notification
 $("#accent-color").addEventListener("input",e=>{document.documentElement.style.setProperty("--azul",e.target.value);localStorage.setItem("myFranchupb-accent",e.target.value);});
 $("#reset-accent").addEventListener("click",()=>{document.documentElement.style.removeProperty("--azul");localStorage.removeItem("myFranchupb-accent");$("#accent-color").value="#667eea";});
 const savedAccent=localStorage.getItem("myFranchupb-accent");if(savedAccent&&/^#[0-9a-f]{6}$/i.test(savedAccent)){document.documentElement.style.setProperty("--azul",savedAccent);$("#accent-color").value=savedAccent;}
-iniciar(async()=>{const [a,b,c,d,bu,cal,sa,film]=await Promise.all([leer("academico"),leer("biblioteca"),leer("viajes"),leer("objetivos-ahorro"),leer("compras"),leer("calendario"),leer("ahorro"),leer("filmoteca")]);exams=Array.isArray(a?.examenes)?a.examenes:[];resources=Array.isArray(b?.items)?b.items:[];trips=Array.isArray(c?.items)?c.items:[];visitedCountries=Array.isArray(c?.visitedCountries)?c.visitedCountries:[];visitedProvinces=Array.isArray(c?.visitedProvinces)?c.visitedProvinces:[];places=Array.isArray(c?.places)?c.places:[];goals=Array.isArray(d?.items)?d.items:[];buys=Array.isArray(bu?.items)?bu.items:[];calendar=Array.isArray(cal?.eventos)?cal.eventos:[];saving=sa||{};const thisYear=new Date().getFullYear();const library=Array.isArray(film?.library)?film.library:[];const completed=library.filter(x=>Number(x.completedAt)>0&&new Date(Number(x.completedAt)).getFullYear()===thisYear).length;const promoted=materias.filter(x=>x.estado==="promocionada"&&Number(x.promocionadaAt)>0&&new Date(Number(x.promocionadaAt)).getFullYear()===thisYear).length;$("#year-films").textContent=completed;$("#year-subjects").textContent=promoted;await loadAcademic();renderExams();renderResources();renderTrips();renderGoals();renderBuys();renderReminders();renderPlaces();notifyDue();setInterval(notifyDue,60000);await initTravelMap();$("#saving-count").textContent=(saving.marcados||[]).length;$("#saving-total").textContent=peso((saving.marcados||[]).reduce((s,n)=>s+n*200,0));});
+iniciar(async()=>{const [a,b,c,d,bu,cal,sa,film]=await Promise.all([leer("academico"),leer("biblioteca"),leer("viajes"),leer("objetivos-ahorro"),leer("compras"),leer("calendario"),leer("ahorro"),leer("filmoteca")]);exams=Array.isArray(a?.examenes)?a.examenes:[];resources=Array.isArray(b?.items)?b.items:[];trips=Array.isArray(c?.items)?c.items:[];visitedCountries=Array.isArray(c?.visitedCountries)?c.visitedCountries:[];visitedProvinces=Array.isArray(c?.visitedProvinces)?c.visitedProvinces:[];places=Array.isArray(c?.places)?c.places:[];goals=Array.isArray(d?.items)?d.items:[];buys=Array.isArray(bu?.items)?bu.items:[];calendar=Array.isArray(cal?.eventos)?cal.eventos:[];saving=sa||{};const thisYear=new Date().getFullYear();const library=Array.isArray(film?.library)?film.library:[];const completed=library.filter(x=>Number(x.completedAt)>0&&new Date(Number(x.completedAt)).getFullYear()===thisYear).length;const promoted=materias.filter(x=>x.estado==="promocionada"&&Number(x.promocionadaAt)>0&&new Date(Number(x.promocionadaAt)).getFullYear()===thisYear).length;$("#year-films").textContent=completed;$("#year-subjects").textContent=promoted;await loadAcademic();renderExams();renderResources();renderTrips();renderGoals();renderBuys();renderReminders();renderPlaces();notifyDue();setInterval(notifyDue,60000);await initTravelMap();await initProvinceMap();$("#saving-count").textContent=(saving.marcados||[]).length;$("#saving-total").textContent=peso((saving.marcados||[]).reduce((s,n)=>s+n*200,0));});
