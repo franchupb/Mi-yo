@@ -137,3 +137,99 @@ input:focus,select:focus,textarea:focus{border-color:var(--p3-accent)!important;
  .ag-dia,.fila2{grid-template-columns:1fr!important}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* V4 — unified midnight / blue / violet dark palette */
+:root[data-theme="dark"]{
+ --p3-bg:#080b16!important;
+ --p3-surface:#131a2b!important;
+ --p3-surface2:#1b2540!important;
+ --p3-ink:#f7f7ff!important;
+ --p3-muted:#c0c7dc!important;
+ --p3-line:#303b5b!important;
+ --p3-accent:#9b8cff!important;
+ --p3-accent2:#c4b5fd!important;
+ --p3-shadow:0 18px 46px rgba(0,0,0,.32)!important;
+ --papel:#080b16!important;--hoja:#131a2b!important;--cuadro:#1b2540!important;
+ --tinta:#f7f7ff!important;--tinta2:#c0c7dc!important;--linea:#303b5b!important;--azul:#9b8cff!important;
+}
+:root[data-theme="dark"] html,:root[data-theme="dark"] body,
+:root[data-theme="dark"]{background:#080b16!important;color:#f7f7ff!important}
+:root[data-theme="dark"] body{
+ background-image:radial-gradient(ellipse at 78% 0%,rgba(112,91,220,.18),transparent 38rem),radial-gradient(ellipse at 12% 80%,rgba(49,91,166,.10),transparent 32rem)!important;
+}
+:root[data-theme="dark"] .app-sidebar{
+ background:#101629!important;color:#f7f7ff!important;border-right:1px solid #293452!important;
+ box-shadow:9px 0 34px rgba(0,0,0,.28)!important;
+}
+:root[data-theme="dark"] .brand-mark{background:linear-gradient(145deg,#c4b5fd,#8295ff)!important;color:#101629!important}
+:root[data-theme="dark"] .brand-name,:root[data-theme="dark"] .side-nav a[aria-current=page]{color:#fff!important}
+:root[data-theme="dark"] .brand-name small,:root[data-theme="dark"] .side-label{color:#aeb9d8!important}
+:root[data-theme="dark"] .side-nav a{color:#d0d6e9!important}
+:root[data-theme="dark"] .side-nav a:hover{background:#202b49!important;color:#fff!important}
+:root[data-theme="dark"] .side-nav a[aria-current=page]{background:linear-gradient(100deg,#29365b,#302c58)!important;box-shadow:inset 3px 0 #b6a6ff!important}
+:root[data-theme="dark"] .nav-icon{color:#b6a6ff!important}
+:root[data-theme="dark"] .sidebar-bottom{border-color:#303b5b!important}
+:root[data-theme="dark"] .sidebar-bottom p,:root[data-theme="dark"] #usuario{color:#c0c7dc!important}
+:root[data-theme="dark"] .theme-toggle,:root[data-theme="dark"] .global-search-open{
+ border:1px solid #39476c!important;background:#1a2540!important;color:#f7f7ff!important;
+}
+:root[data-theme="dark"] .portada>.eyebrow,:root[data-theme="dark"] .module-hero .eyebrow,:root[data-theme="dark"] .extra-hero .eyebrow{color:#b6a6ff!important}
+:root[data-theme="dark"] .portada h1 .title-dot{color:#b6a6ff!important}
+:root[data-theme="dark"] .home-card,:root[data-theme="dark"] .bloque,:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .col,:root[data-theme="dark"] .ag-dia,:root[data-theme="dark"] .resumen,
+:root[data-theme="dark"] .module-card,:root[data-theme="dark"] .extra-card,
+:root[data-theme="dark"] .account-card,:root[data-theme="dark"] .currency-card,
+:root[data-theme="dark"] .film-card,:root[data-theme="dark"] .subject-card,
+:root[data-theme="dark"] .ruleta-ahorro,:root[data-theme="dark"] .extra-statbox{
+ background:#131a2b!important;border-color:#303b5b!important;color:#f7f7ff!important;
+ box-shadow:0 16px 42px rgba(0,0,0,.22)!important;
+}
+:root[data-theme="dark"] .home-card:nth-child(1){
+ background:linear-gradient(125deg,#192542 0%,#252044 100%)!important;border-color:#41466f!important;
+}
+:root[data-theme="dark"] .home-card:nth-child(4),:root[data-theme="dark"] .home-card:nth-child(7),
+:root[data-theme="dark"] .home-card:nth-child(8){background:linear-gradient(145deg,#151e34,#1a1c38)!important}
+:root[data-theme="dark"] .home-card h2,:root[data-theme="dark"] .home-card strong,
+:root[data-theme="dark"] .home-card .cifra,:root[data-theme="dark"] .panel h2,
+:root[data-theme="dark"] .module-card h2,:root[data-theme="dark"] .extra-card h2{color:#fff!important}
+:root[data-theme="dark"] .home-card p,:root[data-theme="dark"] .home-card .sub,
+:root[data-theme="dark"] .home-card small,:root[data-theme="dark"] .panel p{color:#c0c7dc!important}
+:root[data-theme="dark"] .home-day,:root[data-theme="dark"] .home-subject,
+:root[data-theme="dark"] .day-column,:root[data-theme="dark"] .mes,
+:root[data-theme="dark"] .seg,:root[data-theme="dark"] .num-btn,
+:root[data-theme="dark"] .extra-item{
+ background:#1b2540!important;border-color:#354263!important;color:#f4f5ff!important;
+}
+:root[data-theme="dark"] .dow,:root[data-theme="dark"] .day-head{
+ background:#252e4d!important;border-color:#3a456a!important;color:#f7f7ff!important;
+}
+:root[data-theme="dark"] .celda{border-color:#303b5b!important}
+:root[data-theme="dark"] .module-hero,:root[data-theme="dark"] .extra-hero{
+ background:linear-gradient(115deg,#151e34 0%,#242044 58%,#1b2b4b 100%)!important;
+ border-color:#39466b!important;color:#fff!important;
+}
+:root[data-theme="dark"] .btn{
+ background:#1b2540!important;border-color:#39476c!important;color:#f7f7ff!important;
+}
+:root[data-theme="dark"] .btn.primario{
+ background:linear-gradient(110deg,#7665e8,#a18cff)!important;border:0!important;color:#fff!important;
+}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{
+ background:#10182a!important;border-color:#354263!important;color:#f7f7ff!important;
+}
+:root[data-theme="dark"] input::placeholder,:root[data-theme="dark"] textarea::placeholder{color:#8793b3!important}
+:root[data-theme="dark"] input:focus,:root[data-theme="dark"] select:focus,:root[data-theme="dark"] textarea:focus{
+ border-color:#a18cff!important;box-shadow:0 0 0 3px rgba(161,140,255,.18)!important;
+}
+:root[data-theme="dark"] .extra-nav a{
+ background:#151e34!important;border-color:#354263!important;color:#c0c7dc!important;
+}
+:root[data-theme="dark"] .extra-nav a:hover{color:#d7ceff!important;border-color:#9b8cff!important}
+:root[data-theme="dark"] .soft-badge,:root[data-theme="dark"] .status-badge{
+ background:#302b55!important;color:#d7ceff!important;
+}
+:root[data-theme="dark"] dialog,:root[data-theme="dark"] .global-search-dialog{
+ background:#131a2b!important;color:#f7f7ff!important;border-color:#354263!important;
+}
+:root[data-theme="dark"] a{accent-color:#a18cff}
