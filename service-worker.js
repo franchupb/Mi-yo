@@ -1,5 +1,5 @@
-const CACHE="my-franchupb-shell-v41";
-const CORE=["/","/index.html","/calendario.html","/ahorro.html","/horarios.html","/materias.html","/notas.html","/fechas.html","/cuenta.html","/filmoteca.html","/extras.html","/estilos.css","/premium.css","/theme.js","/index.js","/calendario.js","/ahorro.js","/horarios.js","/materias.js","/organizador.js","/cuenta.js","/filmoteca.js","/extras.js","/nube.js","/integraciones.js","/firebase-config.js","/manifest.json","/icono-app.svg","/icono-app-180.png"];
+const CACHE="my-franchupb-shell-v42";
+const CORE=["/","/index.html","/calendario.html","/ahorro.html","/horarios.html","/materias.html","/notas.html","/fechas.html","/cuenta.html","/filmoteca.html","/extras.html","/estilos.css","/premium.css","/premium-v2.css","/theme.js","/index.js","/calendario.js","/ahorro.js","/horarios.js","/materias.js","/organizador.js","/cuenta.js","/filmoteca.js","/extras.js","/nube.js","/integraciones.js","/firebase-config.js","/manifest.json","/icono-app.svg","/icono-app-180.png"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",event=>{
